@@ -89,8 +89,8 @@ We evaluated the trained Standard models (`gap=140, speed=3.5`) zero-shot on **E
 | Difficulty Tier | NEAT (Mean / Max) | DQN (Mean / Max) | PPO (Mean / Max) |
 | :--- | :---: | :---: | :---: |
 | **Easy (`Gap=160, Speed=3.0`)** | **100.00 / 100** | **95.27 / 100** | 63.23 / 100 |
-| **Standard (`Gap=140, Speed=3.5`)** | 25.00 / 100 | 13.87 / 47 | **72.90 / 100** |
-| **Hard (`Gap=115, Speed=4.5`)** | **2.80 / 9** | 2.23 / 8 | 1.80 / 7 |
+| **Standard (`Gap=140, Speed=3.5`)** | 25.00 / 100 | 13.87 / 50 | **72.90 / 100** |
+| **Hard (`Gap=115, Speed=4.5`)** | **2.80 / 8** | 2.23 / 6 | 1.80 / 8 |
 
 - **Insight:** On Easy mode, both NEAT (**100.0 average!**) and DQN (**95.3 average!**) generalize nearly flawlessly because wider gaps forgive minor overshoot from discrete flap impulses. On Hard mode (`115 px` gap + `4.5 px/frame` speed), all three policies degrade to ~2–3 pipes because a single flap impulse (`-8.0 px/frame`, peak arc ~68 px) leaves minimal vertical margin inside a 115 px gap when horizontal transit time is compressed by 29%.
 
