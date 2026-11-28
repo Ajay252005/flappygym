@@ -13,7 +13,7 @@ pip install -r requirements.txt
 # 2. Launch the Interactive Live Web Demo (Browser Dashboard)
 streamlit run app.py
 
-# 3. Play by hand in Pygame OR run the 31-test automated verification suite
+# 3. Play by hand in Pygame OR run the 33-test automated verification suite
 python3 play.py
 pytest tests/ -v
 ```
@@ -104,8 +104,8 @@ flowchart TD
 | Difficulty Tier | NEAT (Mean / Max) | DQN (Mean / Max) | PPO (Mean / Max) |
 | :--- | :---: | :---: | :---: |
 | **Easy (`Gap=160, Speed=3.0`)** | **100.00 / 100** | **95.27 / 100** | 63.23 / 100 |
-| **Standard (`Gap=140, Speed=3.5`)** | 25.00 / 100 | 13.87 / 47 | **72.90 / 100** |
-| **Hard (`Gap=115, Speed=4.5`)** | **2.80 / 9** | 2.23 / 8 | 1.80 / 7 |
+| **Standard (`Gap=140, Speed=3.5`)** | 25.00 / 100 | 13.87 / 50 | **72.90 / 100** |
+| **Hard (`Gap=115, Speed=4.5`)** | **2.80 / 8** | 2.23 / 6 | 1.80 / 8 |
 
 ---
 
@@ -163,7 +163,7 @@ python3 src/experiments/generate_comparison_gif.py
 ## 📁 Repository Structure
 
 ```
-Flappy bird RS/
+flappygym/
 ├── app.py                              # Interactive Streamlit Live Web Demo
 ├── play.py                             # Human-playable Pygame launcher
 ├── verify_checkpoint2.py               # Gymnasium check_env + 5k-step random agent benchmark
@@ -180,5 +180,5 @@ Flappy bird RS/
 ├── models/                             # Saved best checkpoints (.pkl, .zip) & ablation models
 ├── logs/                               # Training/eval JSON logs & TensorBoard event files
 ├── docs/                               # Plots, demo GIFs, findings_report.md, resume_bullets.md
-└── tests/                              # 31 automated unit & integration tests
+└── tests/                              # 33 automated unit & integration tests
 ```
