@@ -13,7 +13,7 @@ BIRD_X = 80
 BIRD_START_Y = 250
 BIRD_WIDTH = 34
 BIRD_HEIGHT = 24
-BIRD_HITBOX_PADDING = 3  # For forgiving collision bounds like original game
+BIRD_HITBOX_PADDING = 1  # Tight 1px margin matching visual outline
 
 GRAVITY = 0.5
 FLAP_STRENGTH = -8.0
@@ -23,6 +23,8 @@ BIRD_ROTATION_SPEED = 3.0
 
 # Pipe parameters
 PIPE_WIDTH = 56
+PIPE_COLLAR_HEIGHT = 24
+PIPE_COLLAR_PAD = 4
 PIPE_GAP_SIZE = 140
 PIPE_MIN_TOP_HEIGHT = 60
 PIPE_SPAWN_INTERVAL = 190  # Distance in pixels between consecutive pipes

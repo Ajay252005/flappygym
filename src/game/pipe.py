@@ -4,6 +4,8 @@ import random
 import pygame
 from src.game.constants import (
     PIPE_WIDTH,
+    PIPE_COLLAR_HEIGHT,
+    PIPE_COLLAR_PAD,
     PIPE_GAP_SIZE,
     PIPE_MIN_TOP_HEIGHT,
     PIPE_SPEED,
@@ -44,11 +46,21 @@ class PipePair:
         self.x -= self.speed
 
     def get_top_rect(self) -> pygame.Rect:
-        """Rectangle defining the upper pipe obstacle."""
+        """Rectangle defining the upper pipe shaft."""
         return pygame.Rect(int(self.x), 0, self.width, int(self.gap_top))
 
+    def get_top_collar_rect(self) -> pygame.Rect:
+        """Rectangle defining the wider rim/collar at the bottom lip of the upper pipe."""
+        collar_h = min(PIPE_COLLAR_HEIGHT, max(0, int(self.gap_top)))
+        return pygame.Rect(
+            int(self.x - PIPE_COLLAR_PAD),
+            max(0, int(self.gap_top) - collar_h),
+            self.width + 2 * PIPE_COLLAR_PAD,
+            collar_h,
+        )
+
     def get_bottom_rect(self) -> pygame.Rect:
-        """Rectangle defining the lower pipe obstacle."""
+        """Rectangle defining the lower pipe shaft."""
         return pygame.Rect(
             int(self.x),
             int(self.gap_bottom),
@@ -56,11 +68,24 @@ class PipePair:
             max(0, int(GROUND_Y - self.gap_bottom)),
         )
 
+    def get_bottom_collar_rect(self) -> pygame.Rect:
+        """Rectangle defining the wider rim/collar at the top lip of the lower pipe."""
+        avail_h = max(0, int(GROUND_Y - self.gap_bottom))
+        collar_h = min(PIPE_COLLAR_HEIGHT, avail_h)
+        return pygame.Rect(
+            int(self.x - PIPE_COLLAR_PAD),
+            int(self.gap_bottom),
+            self.width + 2 * PIPE_COLLAR_PAD,
+            collar_h,
+        )
+
     def collides_with(self, bird_rect: pygame.Rect) -> bool:
-        """Check whether the given bird rectangle intersects either pipe."""
+        """Check whether the given bird rectangle intersects either pipe shaft or collar rim."""
         return (
             bird_rect.colliderect(self.get_top_rect())
+            or bird_rect.colliderect(self.get_top_collar_rect())
             or bird_rect.colliderect(self.get_bottom_rect())
+            or bird_rect.colliderect(self.get_bottom_collar_rect())
         )
 
     def is_offscreen(self) -> bool:

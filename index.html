@@ -1528,12 +1528,14 @@
     const BIRD_START_Y = 250;
     const BIRD_WIDTH = 34;
     const BIRD_HEIGHT = 24;
-    const BIRD_PAD = 3;
+    const BIRD_PAD = 1;
     const GRAVITY = 0.5;
     const FLAP_STRENGTH = -8.0;
     const MAX_DROP_SPEED = 10.0;
     const MAX_UP_SPEED = -8.0;
     const PIPE_WIDTH = 56;
+    const PIPE_COLLAR_H = 24;
+    const PIPE_COLLAR_PAD = 4;
     const PIPE_MIN_TOP = 60;
     const PIPE_SPAWN_INTERVAL = 190;
 
@@ -1739,7 +1741,7 @@
         }
       }
 
-      // Collision check
+      // Collision check (bird hitbox against ground, ceiling, pipe shafts, and overhanging pipe collars)
       const hb = {
         x: simState.bird.x + BIRD_PAD,
         y: simState.bird.y + BIRD_PAD,
@@ -1752,9 +1754,31 @@
         collided = true;
       }
       for (const p of simState.pipes) {
-        const topRect = { x: p.x, y: 0, w: p.width, h: p.gapTop };
-        const botRect = { x: p.x, y: p.gapBottom, w: p.width, h: Math.max(0, GROUND_Y - p.gapBottom) };
-        if (rectsCollide(hb, topRect) || rectsCollide(hb, botRect)) {
+        const topCollarH = Math.min(PIPE_COLLAR_H, Math.max(0, p.gapTop));
+        const topShaft = { x: p.x, y: 0, w: p.width, h: p.gapTop };
+        const topCollar = {
+          x: p.x - PIPE_COLLAR_PAD,
+          y: Math.max(0, p.gapTop - topCollarH),
+          w: p.width + 2 * PIPE_COLLAR_PAD,
+          h: topCollarH
+        };
+
+        const botAvailH = Math.max(0, GROUND_Y - p.gapBottom);
+        const botCollarH = Math.min(PIPE_COLLAR_H, botAvailH);
+        const botShaft = { x: p.x, y: p.gapBottom, w: p.width, h: botAvailH };
+        const botCollar = {
+          x: p.x - PIPE_COLLAR_PAD,
+          y: p.gapBottom,
+          w: p.width + 2 * PIPE_COLLAR_PAD,
+          h: botCollarH
+        };
+
+        if (
+          rectsCollide(hb, topShaft) ||
+          rectsCollide(hb, topCollar) ||
+          rectsCollide(hb, botShaft) ||
+          rectsCollide(hb, botCollar)
+        ) {
           collided = true;
           break;
         }
@@ -1882,8 +1906,13 @@
           BIRD_HEIGHT - 2 * BIRD_PAD
         );
         for (const p of simState.pipes) {
+          const topCollarH = Math.min(PIPE_COLLAR_H, Math.max(0, p.gapTop));
+          const botAvailH = Math.max(0, GROUND_Y - p.gapBottom);
+          const botCollarH = Math.min(PIPE_COLLAR_H, botAvailH);
           ctx.strokeRect(p.x, 0, p.width, p.gapTop);
-          ctx.strokeRect(p.x, p.gapBottom, p.width, Math.max(0, GROUND_Y - p.gapBottom));
+          ctx.strokeRect(p.x - PIPE_COLLAR_PAD, Math.max(0, p.gapTop - topCollarH), p.width + 2 * PIPE_COLLAR_PAD, topCollarH);
+          ctx.strokeRect(p.x, p.gapBottom, p.width, botAvailH);
+          ctx.strokeRect(p.x - PIPE_COLLAR_PAD, p.gapBottom, p.width + 2 * PIPE_COLLAR_PAD, botCollarH);
         }
         const nextPipe = getNextPipe();
         if (nextPipe) {
@@ -1920,7 +1949,9 @@
       ctx.fillRect(x + w - 8, y, 8, h);
       ctx.strokeStyle = "rgb(45, 80, 20)";
       ctx.lineWidth = 3;
-      ctx.strokeRect(x, y, w, h);
+      if (w > 3 && h > 3) {
+        ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+      }
     }
 
     function drawBird(b) {
@@ -1960,7 +1991,7 @@
       ctx.fillStyle = "rgb(245, 95, 35)";
       ctx.beginPath();
       ctx.moveTo(9, -2);
-      ctx.lineTo(18, 1);
+      ctx.lineTo(16, 1);
       ctx.lineTo(9, 6);
       ctx.closePath();
       ctx.fill();

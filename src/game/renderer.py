@@ -176,7 +176,7 @@ class FlappyRenderer:
         # Beak
         beak_pts = [
             (center_x + 9, center_y - 2),
-            (center_x + 18, center_y + 1),
+            (center_x + 16, center_y + 1),
             (center_x + 9, center_y + 6),
         ]
         pygame.draw.polygon(bird_surf, COLOR_BIRD_BEAK, beak_pts)
@@ -253,10 +253,12 @@ class FlappyRenderer:
         # Bird hitbox
         pygame.draw.rect(self.surface, (255, 0, 0), bird.get_hitbox(), 2)
 
-        # Pipe hitboxes
+        # Pipe hitboxes (shafts and collars)
         for p in pipes:
             pygame.draw.rect(self.surface, (255, 0, 0), p.get_top_rect(), 2)
+            pygame.draw.rect(self.surface, (255, 0, 0), p.get_top_collar_rect(), 2)
             pygame.draw.rect(self.surface, (255, 0, 0), p.get_bottom_rect(), 2)
+            pygame.draw.rect(self.surface, (255, 0, 0), p.get_bottom_collar_rect(), 2)
 
         # Highlight next pipe target
         if next_pipe is not None:

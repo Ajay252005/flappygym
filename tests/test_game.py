@@ -159,6 +159,20 @@ class TestGameEngine:
         assert is_over is True
         assert game.game_state == GameState.GAME_OVER
 
+    def test_pipe_collar_corner_collision_triggers_game_over(self):
+        game = FlappyBirdGame(seed=42)
+        game.reset()
+        pipe = game.pipes[0]
+        # Place pipe shaft just ahead of the bird's right edge, so ONLY the 4px collar overhang touches the bird corner
+        bird_hitbox = game.bird.get_hitbox()
+        pipe.x = float(bird_hitbox.right + 1 + pipe.speed)
+        game.bird.y = pipe.gap_bottom - 5  # At the bottom pipe's top collar corner
+        game.bird.velocity = 0.0
+
+        is_over, _ = game.step(action=0)
+        assert is_over is True
+        assert game.game_state == GameState.GAME_OVER
+
     def test_rgb_array_rendering(self):
         game = FlappyBirdGame(seed=42)
         game.reset()
