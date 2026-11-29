@@ -114,11 +114,12 @@ def plot_comparisons(
     bars = ax4.bar(algorithms, max_scores, color=colors, width=0.5, edgecolor="black", linewidth=1.2)
     ax4.set_title("Peak Performance: Max Score Achieved", fontsize=12, fontweight="bold")
     ax4.set_ylabel("Max Pipes Cleared in Single Run", fontsize=11)
+    ax4.set_ylim(0, max(max_scores) * 1.15)
     ax4.grid(axis="y", linestyle="--", alpha=0.7)
 
     for bar in bars:
         h = bar.get_height()
-        ax4.text(bar.get_x() + bar.get_width() / 2.0, h + 1.0, f"{int(h)} pipes", ha="center", va="bottom", fontweight="bold")
+        ax4.text(bar.get_x() + bar.get_width() / 2.0, h + 2.0, f"{int(h)} pipes", ha="center", va="bottom", fontweight="bold")
 
     plt.tight_layout()
     plt.savefig(output_plot, dpi=300)

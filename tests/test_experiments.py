@@ -1,4 +1,4 @@
-"""Tests for Checkpoint 6 & 7 experiments, ablation artifacts, and Streamlit demo."""
+"""Tests for ablation experiments, visual artifacts, and Streamlit demo."""
 
 import os
 import sys
@@ -8,15 +8,15 @@ import py_compile
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 
-class TestCheckpoints6And7:
+class TestExperimentsAndApp:
     def test_experiment_scripts_compile(self):
         py_compile.compile("src/experiments/compare_learning_curves.py", doraise=True)
         py_compile.compile("src/experiments/run_ablations_and_seeds.py", doraise=True)
         py_compile.compile("src/experiments/plot_ablations.py", doraise=True)
         py_compile.compile("app.py", doraise=True)
 
-    def test_checkpoint6_json_structure(self):
-        path = "logs/checkpoint6_experiments.json"
+    def test_ablation_json_structure(self):
+        path = "logs/ablation_experiments.json"
         assert os.path.exists(path), f"{path} missing"
         with open(path, "r") as f:
             data = json.load(f)
@@ -43,7 +43,6 @@ class TestCheckpoints6And7:
             "docs/dqn_trained_demo.gif",
             "docs/ppo_trained_demo.gif",
             "docs/findings_report.md",
-            "docs/resume_bullets.md",
         ]
         for fpath in expected_files:
             assert os.path.exists(fpath), f"Deliverable missing: {fpath}"

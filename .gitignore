@@ -1,0 +1,20 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pytest & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments (anchored to repo root so src/env/ is never ignored)
+/.venv/
+/venv/
+/env/
+
+# OS / Editor files
+.DS_Store
+.vscode/
+.idea/
+*.swp

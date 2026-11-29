@@ -1,4 +1,4 @@
-"""Generate publication-quality figures and summary tables for Checkpoint 6 & 7:
+"""Generate figures and summary tables for ablation and generalization experiments:
 1. Multi-Seed Stability (Seeds 42, 123, 456) across NEAT, DQN, and PPO
 2. Reward-Shaping Ablation (Dense vs Sparse Reward)
 3. Observation-Space Ablation (Full 5D vs Reduced 4D without vertical velocity)
@@ -17,7 +17,7 @@ import numpy as np
 
 
 def generate_ablation_plots(
-    input_json: str = "logs/checkpoint6_experiments.json",
+    input_json: str = "logs/ablation_experiments.json",
     output_plot: str = "docs/ablation_studies.png",
 ):
     if not os.path.exists(input_json):
@@ -31,7 +31,7 @@ def generate_ablation_plots(
 
     fig, axes = plt.subplots(2, 2, figsize=(16, 11.5))
     fig.suptitle(
-        "Checkpoint 6 & 7: Multi-Seed Stability, Reward & Observation Ablations, and Generalization",
+        "Multi-Seed Stability, Reward & Observation Ablations, and Zero-Shot Generalization",
         fontsize=15,
         fontweight="bold",
         y=0.98,
@@ -63,11 +63,11 @@ def generate_ablation_plots(
             alpha=0.88,
             edgecolor="black",
         )
-        for b in bars:
+        for b, err in zip(bars, errs):
             h = b.get_height()
             ax1.text(
                 b.get_x() + b.get_width() / 2.0,
-                h + 1.5,
+                h + err + 1.2,
                 f"{h:.1f}",
                 ha="center",
                 va="bottom",
@@ -79,7 +79,7 @@ def generate_ablation_plots(
     ax1.set_xticks(x)
     ax1.set_xticklabels(algos, fontsize=11, fontweight="bold")
     ax1.set_ylabel("Mean Pipes Passed (30 Episodes)", fontsize=11)
-    ax1.set_ylim(0, max(75, ax1.get_ylim()[1] * 1.15))
+    ax1.set_ylim(0, max(82, ax1.get_ylim()[1] * 1.18))
     ax1.legend(loc="upper left", frameon=True)
     ax1.grid(axis="y", linestyle="--", alpha=0.6)
 
@@ -247,8 +247,8 @@ def generate_ablation_plots(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Plot Checkpoint 6 & 7 ablation and multi-seed figures")
-    parser.add_argument("--input", type=str, default="logs/checkpoint6_experiments.json")
+    parser = argparse.ArgumentParser(description="Plot ablation and multi-seed figures")
+    parser.add_argument("--input", type=str, default="logs/ablation_experiments.json")
     parser.add_argument("--output", type=str, default="docs/ablation_studies.png")
     args = parser.parse_args()
     generate_ablation_plots(args.input, args.output)

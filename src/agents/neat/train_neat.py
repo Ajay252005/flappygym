@@ -162,7 +162,7 @@ def train_neat(
             reporter.add_steps(steps1 + steps2)
 
     print("=" * 65)
-    print(" STARTING NEAT TRAINING (CHECKPOINT 3)")
+    print(" STARTING NEAT TRAINING")
     print(f" Target Score: {target_score} pipes | Population: {config.pop_size} | Max Generations: {generations}")
     print("=" * 65)
 

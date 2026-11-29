@@ -1,8 +1,8 @@
-"""Checkpoint 6: Multi-seed stability, reward-shaping ablation, observation-space ablation,
+"""Multi-seed stability, reward-shaping ablation, observation-space ablation,
 and zero-shot difficulty generalization experiments.
 
 Runs controlled experiments across NEAT, DQN, and PPO, evaluates each configuration over
-30 deterministic episodes, and exports structured data to `logs/checkpoint6_experiments.json`.
+30 deterministic episodes, and exports structured data to `logs/ablation_experiments.json`.
 """
 
 import os
@@ -263,7 +263,7 @@ def run_neat_ablation_variant(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Run Checkpoint 6 Experiments & Ablations")
+    parser = argparse.ArgumentParser(description="Run multi-seed and ablation experiments")
     parser.add_argument("--rl-steps", type=int, default=400_000, help="Timesteps for ablation/extra-seed DRL runs")
     parser.add_argument("--neat-gens", type=int, default=45, help="Generations for ablation/extra-seed NEAT runs")
     args = parser.parse_args()
@@ -409,7 +409,7 @@ def main():
         model = train_dqn(
             total_timesteps=args.rl_steps,
             seed=seed,
-             exploration_fraction=0.35,
+            exploration_fraction=0.35,
             save_model_path=m_path,
             metrics_path=log_path,
             tb_log_dir=f"logs/tensorboard/dqn_seed{seed}",
@@ -662,10 +662,10 @@ def main():
         }
     results["multi_seed_summary"] = summary_stats
 
-    out_path = "logs/checkpoint6_experiments.json"
+    out_path = "logs/ablation_experiments.json"
     with open(out_path, "w") as f:
         json.dump(results, f, indent=2)
-    print(f"\n[DONE] Saved all Checkpoint 6 experiment data to {out_path}")
+    print(f"\n[DONE] Saved experiment data to {out_path}")
 
 
 if __name__ == "__main__":

@@ -95,7 +95,7 @@ def evaluate_ppo_agent(
         gif_frames[0].save(
             save_gif_path,
             save_all=True,
-            append_images=gif_frames[1::2],
+            append_images=gif_frames[2::2],
             duration=33,
             loop=0,
         )

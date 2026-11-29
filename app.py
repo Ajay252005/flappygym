@@ -1,4 +1,4 @@
-"""Interactive Streamlit Web Demo for the Flappy Bird Neuroevolution & Deep RL Benchmark.
+"""Streamlit dashboard for the Flappy Bird Neuroevolution & Deep RL benchmark.
 
 Launch with:
     streamlit run app.py
@@ -9,7 +9,6 @@ import json
 import time
 import pickle
 
-# Ensure SDL runs headlessly when invoked inside Streamlit's worker thread on macOS
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
@@ -23,9 +22,6 @@ import src.env
 from src.env.flappy_env import FlappyBirdEnv
 
 
-# =============================================================================
-# PAGE CONFIGURATION & CACHED RESOURCES
-# =============================================================================
 st.set_page_config(
     page_title="flappygym — Neuroevolution & Deep RL Benchmark",
     page_icon="🐦",
@@ -35,14 +31,12 @@ st.set_page_config(
 
 
 def render_html(html_str: str) -> None:
-    """Render HTML via st.markdown without CommonMark 4-space code-block artifacts."""
     cleaned = "\n".join(line.lstrip() for line in html_str.splitlines() if line.strip())
     st.markdown(cleaned, unsafe_allow_html=True)
 
 
 @st.cache_resource
 def load_cached_agent(agent_name: str):
-    """Cache loaded models in memory for instant Streamlit re-runs."""
     if "NEAT" in agent_name:
         cfg = neat.Config(
             neat.DefaultGenome,
@@ -63,9 +57,8 @@ def load_cached_agent(agent_name: str):
 
 @st.cache_data
 def load_experiment_logs():
-    """Load Checkpoint 6 multi-seed and ablation experiment logs if available."""
-    if os.path.exists("logs/checkpoint6_experiments.json"):
-        with open("logs/checkpoint6_experiments.json", "r") as f:
+    if os.path.exists("logs/ablation_experiments.json"):
+        with open("logs/ablation_experiments.json", "r") as f:
             return json.load(f)
     return None
 
@@ -73,7 +66,7 @@ def load_experiment_logs():
 POLICY_PROFILES = {
     "PPO (Trained - Best Overall)": {
         "short": "PPO (Actor-Critic)",
-        "badge": "🏆 Overall Winner",
+        "badge": "Best Policy",
         "accent": "#38bdf8",
         "paradigm": "On-Policy Clipped Policy Gradient (8 Vectorized Envs)",
         "eval_score": "59.57 ± 38.39",
@@ -84,29 +77,29 @@ POLICY_PROFILES = {
     },
     "NEAT (Trained - Neuroevolution)": {
         "short": "NEAT (Neuroevolution)",
-        "badge": "⚡ Speed & Ablation Winner",
+        "badge": "Fastest & Most Resilient",
         "accent": "#34d399",
         "paradigm": "Population Topology Evolution (Pop=100, 60 Gens)",
         "eval_score": "31.87 ± 28.93",
         "max_score": "100 (Eval Cap) · 70 (Train)",
         "train_time": "~20.5 sec (1.53M steps)",
         "gif": "docs/neat_trained_demo.gif",
-        "desc": "14.5× faster training than DRL and the only method to survive sparse rewards (16.80 avg / 64 max).",
+        "desc": "14.5× faster training than DRL and the only method to solve sparse rewards (16.80 avg / 64 max).",
     },
     "DQN (Trained - Value Based)": {
         "short": "DQN (Value DRL)",
-        "badge": "🎯 Off-Policy Value Baseline",
+        "badge": "Off-Policy Value Baseline",
         "accent": "#fb923c",
         "paradigm": "Deep Q-Network (100k Replay Buffer + Target Net)",
         "eval_score": "15.80 ± 13.12",
         "max_score": "47 (Eval Max) · 16 (Train)",
         "train_time": "~5.0 min (1.00M steps)",
         "gif": "docs/dqn_trained_demo.gif",
-        "desc": "Strong transfer to Easy mode (95.27 avg), but Q-value overestimation limits tight-gap precision.",
+        "desc": "Strong transfer to Easy mode (95.27 avg), though Q-value overestimation limits tight-gap precision.",
     },
     "Random Agent (Untrained Baseline)": {
         "short": "Random Baseline",
-        "badge": "🎲 Untrained Control",
+        "badge": "Untrained Control",
         "accent": "#94a3b8",
         "paradigm": "Uniform Random Actions p(flap) = 0.5",
         "eval_score": "0.00 ± 0.00",
@@ -118,23 +111,17 @@ POLICY_PROFILES = {
 }
 
 
-# =============================================================================
-# COHESIVE DESIGN SYSTEM CSS
-# =============================================================================
 render_html(
     """
     <style>
-    /* Page layout & typography */
     .block-container {
         padding-top: 2rem !important;
         padding-bottom: 3rem !important;
         max-width: 1360px !important;
     }
 
-    /* Hide default Streamlit footer clutter while keeping Deploy toolbar visible */
     footer {visibility: hidden;}
 
-    /* Unified styling for all st.container(border=True) cards */
     [data-testid="stVerticalBlockBorderWrapper"] {
         background: linear-gradient(180deg, rgba(17, 24, 39, 0.85) 0%, rgba(11, 15, 25, 0.95) 100%) !important;
         border: 1px solid rgba(148, 163, 184, 0.16) !important;
@@ -143,7 +130,6 @@ render_html(
         box-shadow: 0 8px 26px -8px rgba(0, 0, 0, 0.5) !important;
     }
 
-    /* Clean Hero Header */
     .app-header {
         background: radial-gradient(circle at 10% 10%, rgba(56, 189, 248, 0.14), transparent 40%),
                     radial-gradient(circle at 90% 90%, rgba(52, 211, 153, 0.10), transparent 40%),
@@ -202,7 +188,6 @@ render_html(
         line-height: 1.5;
     }
 
-    /* Native st.metric refinement */
     [data-testid="stMetric"] {
         padding: 0.1rem 0 !important;
     }
@@ -220,7 +205,6 @@ render_html(
         letter-spacing: -0.02em !important;
     }
 
-    /* Modern Pill Tabs */
     .stTabs [data-baseweb="tab-list"] {
         gap: 0.45rem;
         background: rgba(15, 23, 42, 0.85);
@@ -253,7 +237,6 @@ render_html(
         display: none;
     }
 
-    /* Card Headers */
     .card-title-row {
         display: flex;
         align-items: center;
@@ -280,7 +263,6 @@ render_html(
         border: 1px solid rgba(56, 189, 248, 0.28);
     }
 
-    /* Compact Policy Summary Banner */
     .policy-banner {
         background: rgba(15, 23, 42, 0.75);
         border: 1px solid rgba(148, 163, 184, 0.16);
@@ -310,7 +292,6 @@ render_html(
         color: #f1f5f9;
     }
 
-    /* Telemetry Stack */
     .telem-grid {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
@@ -388,7 +369,6 @@ render_html(
         background: linear-gradient(90deg, #38bdf8, #34d399);
     }
 
-    /* Round images inside containers */
     [data-testid="stImage"] img {
         border-radius: 10px !important;
         border: 1px solid rgba(148, 163, 184, 0.18) !important;
@@ -407,11 +387,10 @@ def build_telemetry_panel_html(
     obs: np.ndarray,
     status_text: str,
 ) -> str:
-    """Return clean, indentation-safe HTML for the live telemetry panel."""
     act_badge = (
-        '<span class="act-flap">FLAP ⬆️</span>'
+        '<span class="act-flap">FLAP</span>'
         if action == 1
-        else '<span class="act-glide">GLIDE ⬇️</span>'
+        else '<span class="act-glide">GLIDE</span>'
     )
     pct = min(100, int((score / max(1, max_pipes)) * 100))
 
@@ -465,9 +444,6 @@ def build_telemetry_panel_html(
     return "\n".join(line.lstrip() for line in html.splitlines() if line.strip())
 
 
-# =============================================================================
-# HERO HEADER & 4 EQUAL-HEIGHT KPI CARDS
-# =============================================================================
 render_html(
     """
     <div class="app-header">
@@ -482,7 +458,7 @@ render_html(
                 3.5M+ Env Steps · 3 Seeds × 30 Eval Episodes
             </span>
         </div>
-        <h1 class="app-title">🐦 flappygym — Neuroevolution &amp; Deep RL Benchmark</h1>
+        <h1 class="app-title">flappygym — Neuroevolution &amp; Deep RL Benchmark</h1>
         <p class="app-subtitle">
             Empirical comparison of population-based topology evolution (<strong>NEAT</strong>), off-policy value learning (<strong>DQN</strong>),
             and vectorized on-policy policy gradients (<strong>PPO</strong>) across sample-aligned training, multi-seed evaluation, and controlled ablations.
@@ -495,67 +471,59 @@ k1, k2, k3, k4 = st.columns(4, gap="medium")
 with k1:
     with st.container(border=True):
         st.metric(
-            label="🏆 Best Policy (PPO n_envs=8)",
+            label="Best Policy (PPO n_envs=8)",
             value="59.57 ± 38.39",
             delta="100 Eval Cap · 184 Train Peak",
         )
 with k2:
     with st.container(border=True):
         st.metric(
-            label="⚡ Fastest Training (NEAT)",
+            label="Fastest Training (NEAT)",
             value="20.5 sec",
             delta="14.5× Faster than Deep RL",
         )
 with k3:
     with st.container(border=True):
         st.metric(
-            label="🛡️ Sparse-Reward Survivor",
+            label="Sparse-Reward Survivor",
             value="16.80 pipes",
             delta="NEAT 64 Max (PPO & DQN = 0.0)",
         )
 with k4:
     with st.container(border=True):
         st.metric(
-            label="🧪 Verification Suite",
+            label="Evaluation Suite",
             value="90 Episodes",
             delta="Seeds 42, 123, 456 · 33 Tests",
         )
 
 
-# =============================================================================
-# NAVIGATION TABS
-# =============================================================================
 tab_demo, tab_curves, tab_ablations, tab_findings = st.tabs(
     [
-        "🎮 Live Agent Simulator",
-        "📈 Learning Curves & Benchmark",
-        "🔬 Multi-Seed & Ablation Studies",
-        "📝 Research Findings & Analysis",
+        "Live Agent Simulator",
+        "Learning Curves & Benchmark",
+        "Multi-Seed & Ablation Studies",
+        "Research Findings & Analysis",
     ]
 )
 
 
-# =============================================================================
-# TAB 1: LIVE AGENT SIMULATOR & PARADIGM SHOWCASE
-# =============================================================================
 with tab_demo:
     col_left, col_right = st.columns([1.15, 0.85], gap="medium")
 
-    # Configure right control panel first so we know the selected policy & slider values
     with col_right:
         with st.container(border=True):
             render_html(
                 """
                 <div class="card-title-row">
-                    <span class="card-title">🎛️ Simulation &amp; Physics Controls</span>
+                    <span class="card-title">Simulation &amp; Physics Controls</span>
                     <span class="card-badge">Interactive</span>
                 </div>
                 """
             )
 
-            # Keep as selectbox[0] for AppTest compatibility
             agent_choice = st.selectbox(
-                "Select AI Policy",
+                "Select Policy",
                 [
                     "PPO (Trained - Best Overall)",
                     "NEAT (Trained - Neuroevolution)",
@@ -628,13 +596,12 @@ with tab_demo:
 
             t_col1, t_col2 = st.columns(2, gap="small")
             with t_col1:
-                show_debug = st.toggle("🎯 Debug Hitboxes", value=False)
+                show_debug = st.toggle("Debug Hitboxes", value=False)
             with t_col2:
-                fast_forward = st.toggle("⚡ 2× Turbo Speed", value=False)
+                fast_forward = st.toggle("2× Turbo Speed", value=False)
 
-            # Keep as button[0] for AppTest compatibility
             run_btn = st.button(
-                "▶️ Run Live Episode in Browser",
+                "Run Live Episode",
                 type="primary",
                 width="stretch",
             )
@@ -644,7 +611,7 @@ with tab_demo:
             render_html(
                 f"""
                 <div class="card-title-row">
-                    <span class="card-title">🖥️ Environment Viewport — {prof['short']}</span>
+                    <span class="card-title">Environment Viewport — {prof['short']}</span>
                     <span class="card-badge" style="color:{prof['accent']}; border-color:{prof['accent']}55;">
                         Gap {pipe_gap}px · Speed {pipe_speed:.1f}px/f
                     </span>
@@ -721,7 +688,7 @@ with tab_demo:
                         if info["score"] >= max_pipes:
                             flap_rate = (flap_count / max(1, step_idx)) * 100.0
                             status_placeholder.success(
-                                f"🎉 **Target Reached!** Cleared **{info['score']} pipes** "
+                                f"**Target Reached:** Cleared **{info['score']} pipes** "
                                 f"({info['frames_survived']} frames · Flap rate `{flap_rate:.1f}%`)."
                             )
                             break
@@ -729,7 +696,7 @@ with tab_demo:
                     if terminated:
                         flap_rate = (flap_count / max(1, step_idx)) * 100.0
                         status_placeholder.info(
-                            f"🏁 **Episode Complete:** Cleared **{info['score']} pipes** "
+                            f"**Episode Complete:** Cleared **{info['score']} pipes** "
                             f"({info['frames_survived']} frames · Flap rate `{flap_rate:.1f}%`)."
                         )
                 finally:
@@ -751,17 +718,16 @@ with tab_demo:
                     unsafe_allow_html=True,
                 )
                 status_placeholder.caption(
-                    "Showing pre-recorded preview for the selected policy. Click **▶️ Run Live Episode in Browser** to stream live physics."
+                    "Showing pre-recorded rollout for the selected policy. Click **Run Live Episode** to run live physics."
                 )
 
-    # Clean 4-card Paradigm Comparison Grid below
-    st.markdown("#### 🎞️ Side-by-Side Paradigm Showcase (Identical Seed Rollouts)")
+    st.markdown("#### Side-by-Side Paradigm Comparison (Identical Seed Rollouts)")
     g_cols = st.columns(4, gap="medium")
     showcase_items = [
-        ("🎲 Random Baseline", "0.00 ± 0.00 pipes", "Max: 0 · ~38 frames", "docs/random_agent_demo.gif", "#94a3b8"),
-        ("⚡ NEAT (Neuroevolution)", "31.87 ± 28.93 pipes", "Max: 100 · 20.5s train", "docs/neat_trained_demo.gif", "#34d399"),
-        ("🎯 DQN (Value DRL)", "15.80 ± 13.12 pipes", "Max: 47 · 100k Replay", "docs/dqn_trained_demo.gif", "#fb923c"),
-        ("🏆 PPO (Actor-Critic)", "59.57 ± 38.39 pipes", "Max: 100 · 184 Train Peak", "docs/ppo_trained_demo.gif", "#38bdf8"),
+        ("Random Baseline", "0.00 ± 0.00 pipes", "Max: 0 · ~38 frames", "docs/random_agent_demo.gif", "#94a3b8"),
+        ("NEAT (Neuroevolution)", "31.87 ± 28.93 pipes", "Max: 100 · 20.5s train", "docs/neat_trained_demo.gif", "#34d399"),
+        ("DQN (Value DRL)", "15.80 ± 13.12 pipes", "Max: 47 · 100k Replay", "docs/dqn_trained_demo.gif", "#fb923c"),
+        ("PPO (Actor-Critic)", "59.57 ± 38.39 pipes", "Max: 100 · 184 Train Peak", "docs/ppo_trained_demo.gif", "#38bdf8"),
     ]
     for col, (title, score_txt, sub_txt, gif_path, accent) in zip(g_cols, showcase_items):
         with col:
@@ -779,16 +745,13 @@ with tab_demo:
                     st.image(gif_path, width="stretch")
 
 
-# =============================================================================
-# TAB 2: LEARNING CURVES & BENCHMARK TABLE
-# =============================================================================
 with tab_curves:
     with st.container(border=True):
         render_html(
             """
             <div class="card-title-row">
-                <span class="card-title">📊 Sample-Aligned Learning Curves (Cumulative Environment Steps vs. Score)</span>
-                <span class="card-badge">Checkpoints 3–5</span>
+                <span class="card-title">Sample-Aligned Learning Curves (Cumulative Environment Steps vs. Score)</span>
+                <span class="card-badge">1.0M–1.5M Steps</span>
             </div>
             """
         )
@@ -799,7 +762,7 @@ with tab_curves:
         render_html(
             """
             <div class="card-title-row">
-                <span class="card-title">🏅 30-Episode Deterministic Evaluation Summary</span>
+                <span class="card-title">30-Episode Deterministic Evaluation Summary</span>
                 <span class="card-badge">Max Cap = 100 Pipes</span>
             </div>
             """
@@ -807,7 +770,7 @@ with tab_curves:
         benchmark_df = pd.DataFrame(
             [
                 {
-                    "Algorithm": "🏆 PPO (8 Parallel Envs)",
+                    "Algorithm": "PPO (8 Parallel Envs)",
                     "Paradigm": "On-Policy Actor-Critic (Clipped Policy Gradient)",
                     "Total Env Steps": "1,015,808",
                     "Eval Mean ± Std (30 Eps)": "59.57 ± 38.39",
@@ -816,7 +779,7 @@ with tab_curves:
                     "Wall-Clock Time": "~3.8 min (230s)",
                 },
                 {
-                    "Algorithm": "⚡ NEAT (Pop=100, 60 Gens)",
+                    "Algorithm": "NEAT (Pop=100, 60 Gens)",
                     "Paradigm": "Neuroevolution of Augmenting Topologies",
                     "Total Env Steps": "1,533,253",
                     "Eval Mean ± Std (30 Eps)": "31.87 ± 28.93",
@@ -825,7 +788,7 @@ with tab_curves:
                     "Wall-Clock Time": "~20.5 sec",
                 },
                 {
-                    "Algorithm": "🎯 DQN (Replay=100k)",
+                    "Algorithm": "DQN (Replay=100k)",
                     "Paradigm": "Off-Policy Value-Based TD Learning",
                     "Total Env Steps": "1,000,000",
                     "Eval Mean ± Std (30 Eps)": "15.80 ± 13.12",
@@ -834,7 +797,7 @@ with tab_curves:
                     "Wall-Clock Time": "~5.0 min (298s)",
                 },
                 {
-                    "Algorithm": "🎲 Random Baseline",
+                    "Algorithm": "Random Baseline",
                     "Paradigm": "Uniform Random Actions",
                     "Total Env Steps": "5,000",
                     "Eval Mean ± Std (30 Eps)": "0.00 ± 0.00",
@@ -870,16 +833,13 @@ with tab_curves:
                         st.bar_chart(chart_df, x="Episode", y="Pipes Cleared", color=color, height=180)
 
 
-# =============================================================================
-# TAB 3: CHECKPOINT 6 ABLATIONS & MULTI-SEED STABILITY
-# =============================================================================
 with tab_ablations:
     with st.container(border=True):
         render_html(
             """
             <div class="card-title-row">
-                <span class="card-title">🔬 Controlled Ablations &amp; Multi-Seed Stability</span>
-                <span class="card-badge">Checkpoint 6</span>
+                <span class="card-title">Controlled Ablations &amp; Multi-Seed Stability</span>
+                <span class="card-badge">3 Seeds × 30 Episodes</span>
             </div>
             """
         )
@@ -965,9 +925,6 @@ with tab_ablations:
                 st.dataframe(pd.DataFrame(diff_rows), width="stretch", hide_index=True)
 
 
-# =============================================================================
-# TAB 4: CHECKPOINT 7 RESEARCH WRITE-UP
-# =============================================================================
 with tab_findings:
     f1, f2, f3 = st.columns(3, gap="medium")
     with f1:
@@ -975,7 +932,7 @@ with tab_findings:
             render_html(
                 """
                 <div style="font-size:0.73rem; font-weight:800; color:#38bdf8; text-transform:uppercase; margin-bottom:0.25rem;">
-                    1. Overall Policy Winner · PPO
+                    1. Policy Performance · PPO
                 </div>
                 <div style="font-size:0.96rem; font-weight:700; color:#f8fafc; margin-bottom:0.35rem;">
                     Vectorized Rollouts Stabilize GAE
@@ -990,7 +947,7 @@ with tab_findings:
             render_html(
                 """
                 <div style="font-size:0.73rem; font-weight:800; color:#34d399; text-transform:uppercase; margin-bottom:0.25rem;">
-                    2. Speed &amp; Ablation Winner · NEAT
+                    2. Speed &amp; Ablation Resilience · NEAT
                 </div>
                 <div style="font-size:0.96rem; font-weight:700; color:#f8fafc; margin-bottom:0.35rem;">
                     Gradient-Free Episodic Selection
@@ -1022,4 +979,4 @@ with tab_findings:
                 md_lines = [line for line in f.read().splitlines() if not line.strip().startswith("![")]
                 st.markdown("\n".join(md_lines))
         else:
-            st.info("Findings report (`docs/findings_report.md`) will appear here once generated.")
+            st.info("Findings report (`docs/findings_report.md`) not found.")

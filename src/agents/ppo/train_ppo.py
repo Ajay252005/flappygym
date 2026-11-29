@@ -50,7 +50,7 @@ def train_ppo(
 ) -> PPO:
     """Train PPO agent using n_envs parallel environments over extended timesteps."""
     print("=" * 70)
-    print(" STARTING EXTENDED PPO TRAINING (CHECKPOINT 5)")
+    print(" STARTING PPO TRAINING")
     print(f" Timesteps: {total_timesteps:,} | Parallel Envs: {n_envs} | Seed: {seed}")
     print(f" LR: {lr} | n_steps per env: {n_steps} (Total batch: {n_steps * n_envs:,})")
     print(f" Reward Mode: {reward_mode} | Observation: {'Reduced' if reduced_observation else 'Full'}")

@@ -37,7 +37,7 @@ def train_dqn(
 ) -> DQN:
     """Train DQN agent over extended timesteps (1M+ steps) with target network updates."""
     print("=" * 70)
-    print(" STARTING EXTENDED DQN TRAINING (CHECKPOINT 4)")
+    print(" STARTING DQN TRAINING")
     print(f" Timesteps: {total_timesteps:,} | Seed: {seed} | LR: {lr} | Replay Buffer: {buffer_size:,}")
     print(f" Learning Starts: {learning_starts:,} | Target Update Interval: {target_update_interval}")
     print(f" Exploration: 1.0 -> {exploration_final_eps} over {exploration_fraction*100:.0f}% of run")

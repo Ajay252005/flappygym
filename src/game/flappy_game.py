@@ -68,6 +68,7 @@ class FlappyBirdGame:
             self.rng = random.Random(seed)
 
         self.bird.reset()
+        self.ground.speed = self.pipe_speed
         self.ground.reset()
         self.pipes.clear()
 
@@ -236,7 +237,7 @@ class FlappyBirdGame:
     def run_interactive(self) -> None:
         """Launch interactive Pygame loop for human keyboard/mouse play."""
         pygame.init()
-        pygame.display.set_caption("Flappy Bird - Checkpoint 1")
+        pygame.display.set_caption("Flappy Bird")
         screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
         clock = pygame.time.Clock()
         self.renderer = FlappyRenderer(surface=screen)

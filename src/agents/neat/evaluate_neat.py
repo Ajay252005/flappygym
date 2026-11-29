@@ -85,7 +85,7 @@ def evaluate_neat_agent(
     except KeyboardInterrupt:
         print("\n  [Stopped by user] Closing window and summarizing completed episodes...")
         if not scores:
-            scores.append(int( env.game.score))
+            scores.append(int(env.game.score))
             frames_survived.append(int(env.game.frames_survived))
     finally:
         env.close()
@@ -100,7 +100,7 @@ def evaluate_neat_agent(
     print(f"  Average Score : {avg_score:.2f} ± {std_score:.2f} pipes")
     print(f"  Max Score     : {max_score} pipes")
     print(f"  Min Score     : {min_score} pipes")
-    print(f"  Success (>=50): {'YES (Passed Checkpoint 3!)' if max_score >= 50 else 'Needs more training'}")
+    print(f"  Target (>=50) : {'Reached' if max_score >= 50 else 'Below target'}")
     print("=" * 60)
 
     if gif_frames and save_gif_path:
@@ -108,7 +108,7 @@ def evaluate_neat_agent(
         gif_frames[0].save(
             save_gif_path,
             save_all=True,
-            append_images=gif_frames[1::2],  # Sample every 2nd frame for smooth 30fps gif
+            append_images=gif_frames[2::2],  # Sample every 2nd frame for smooth 30fps gif
             duration=33,
             loop=0,
         )

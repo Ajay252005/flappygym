@@ -1,4 +1,4 @@
-"""Verification script for Checkpoint 2: Gymnasium Environment.
+"""Environment verification script for FlappyBird-v0.
 
 Validates:
   1. Gymnasium's official env_checker on multiple environment configurations.
@@ -117,7 +117,7 @@ def run_random_agent(total_steps: int = 5000, seed: int = 42, record_gif: bool =
         frames[0].save(
             gif_path,
             save_all=True,
-            append_images=frames[1::2],
+            append_images=frames[2::2],
             duration=33,
             loop=0,
         )
@@ -127,7 +127,7 @@ def run_random_agent(total_steps: int = 5000, seed: int = 42, record_gif: bool =
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Verify Checkpoint 2: Gymnasium Environment")
+    parser = argparse.ArgumentParser(description="Verify FlappyBird Gymnasium environment and benchmark random agent")
     parser.add_argument("--steps", type=int, default=5000, help="Number of random steps to run (default: 5000)")
     parser.add_argument("--seed", type=int, default=42, help="Seed for reproducibility")
     parser.add_argument("--no-gif", action="store_true", help="Disable saving random agent demo GIF")
