@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>flappygym — Neuroevolution &amp; Deep RL Benchmark (24/7 Live Web App)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐦</text></svg>" />
+  <style>
+    :root {
+      --bg-base: #090d16;
+      --bg-card: #111827;
+      --bg-card-deep: #0b0f19;
+      --bg-panel: #0f172a;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fb923c;
+      --red: #f87171;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 3.5rem;
+    }
+
+    /* Hero Header */
+    .app-header {
+      background:
+        radial-gradient(circle at 10% 10%, rgba(56, 189, 248, 0.14), transparent 40%),
+        radial-gradient(circle at 90% 90%, rgba(52, 211, 153, 0.10), transparent 40%),
+        linear-gradient(180deg, rgba(17, 24, 39, 0.95) 0%, rgba(11, 15, 25, 0.98) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 18px;
+      padding: 1.5rem 1.85rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .pill-tag {
+      font-size: 0.71rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.22rem 0.68rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .pill-tag.green {
+      background: rgba(52, 211, 153, 0.12);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.28);
+    }
+
+    .pill-tag.amber {
+      background: rgba(251, 146, 60, 0.12);
+      color: #fdba74;
+      border-color: rgba(251, 146, 60, 0.28);
+    }
+
+    .app-title {
+      font-size: clamp(1.45rem, 2.4vw, 2.05rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-main);
+      margin: 0 0 0.35rem 0;
+      line-height: 1.2;
+    }
+
+    .app-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .header-links {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    .header-links a {
+      color: var(--accent);
+      text-decoration: none;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 0.2rem 0.6rem;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .header-links a:hover {
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+    }
+
+    @media (max-width: 980px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 540px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.88) 0%, rgba(11, 15, 25, 0.96) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: 0 8px 26px -8px rgba(0, 0, 0, 0.5);
+    }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi-delta {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.12);
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+    }
+
+    /* Modern Web Guidance: Accessible Single-Row Scrolling Tablist */
+    .tablist-scroller {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: inline proximity;
+      gap: 0.45rem;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 0.45rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 1.15rem;
+      scrollbar-width: none;
+    }
+
+    .tablist-scroller::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      height: 2.45rem;
+      border-radius: 8px;
+      padding: 0 1.15rem;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent);
+    }
+
+    /* Tab Panels: Styles on child wrapper per modern-web-guidance for hidden="until-found" */
+    .tab-panel-stack {
+      display: grid;
+    }
+
+    .tab-panel-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    /* Simulator 2-Column Layout */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .sim-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    .card-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .viewport-split {
+      display: grid;
+      grid-template-columns: 0.94fr 1.06fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 680px) {
+      .viewport-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 400 / 600;
+      max-width: 380px;
+      margin: 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: #70c5ce;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Telemetry Stack */
+    .telem-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .telem-box {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 10px;
+      padding: 0.6rem 0.75rem;
+    }
+
+    .telem-lbl {
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.15rem;
+    }
+
+    .telem-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .act-flap {
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 0.12rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-block;
+    }
+
+    .act-glide {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 0.12rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: inline-block;
+    }
+
+    .state-list {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 10px;
+      padding: 0.7rem 0.85rem;
+    }
+
+    .state-row {
+      margin-bottom: 0.52rem;
+    }
+
+    .state-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .state-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      color: #cbd5e1;
+      font-weight: 600;
+      margin-bottom: 0.2rem;
+    }
+
+    .state-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: rgba(148, 163, 184, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .state-bar-fg {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.05s linear;
+    }
+
+    .status-banner {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #bae6fd;
+    }
+
+    .status-banner.success {
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+    }
+
+    /* Controls Form */
+    .control-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 0.35rem;
+    }
+
+    .select-input, .num-input {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .policy-banner {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      margin: 0.2rem 0 0.9rem 0;
+    }
+
+    .policy-specs-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-top: 0.55rem;
+      padding-top: 0.55rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .spec-lbl {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+      font-weight: 700;
+    }
+
+    .spec-val {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .range-input {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .toggles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input {
+      accent-color: var(--accent);
+      width: 1rem;
+      height: 1rem;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.6rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #090d16;
+      font-weight: 800;
+      font-size: 0.9rem;
+      border: none;
+      border-radius: 10px;
+      padding: 0.7rem 1rem;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-secondary {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      border-radius: 10px;
+      padding: 0.7rem 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(148, 163, 184, 0.24);
+    }
+
+    /* 4-Card Showcase Grid */
+    .section-heading {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0.25rem 0 0;
+      color: var(--text-main);
+    }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 1024px) {
+      .showcase-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 540px) {
+      .showcase-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .showcase-img, .plot-img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      display: block;
+    }
+
+    /* Modern Web Guidance: Responsive Sticky & Container-Query Data Tables */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(500px, 80vh);
+      container-type: inline-size;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.86rem;
+    }
+
+    caption {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: #1e293b;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.68rem 0.9rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    thead th {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: #111827;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    tbody tr:last-child th,
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tr {
+        margin-block-end: 0.85rem;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: #1e293b;
+      }
+
+      td:nth-child(2)::before { content: var(--label-2) ": "; font-weight: 700; color: var(--text-muted); }
+      td:nth-child(3)::before { content: var(--label-3) ": "; font-weight: 700; color: var(--text-muted); }
+      td:nth-child(4)::before { content: var(--label-4) ": "; font-weight: 700; color: var(--text-muted); }
+      td:nth-child(5)::before { content: var(--label-5) ": "; font-weight: 700; color: var(--text-muted); }
+      td:nth-child(6)::before { content: var(--label-6) ": "; font-weight: 700; color: var(--text-muted); }
+      td:nth-child(7)::before { content: var(--label-7) ": "; font-weight: 700; color: var(--text-muted); }
+    }
+
+    .three-col-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 960px) {
+      .three-col-grid, .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Mini Bar Chart */
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 150px;
+      padding: 0.5rem 0.25rem 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .bar-col {
+      flex: 1;
+      min-width: 4px;
+      border-radius: 3px 3px 0 0;
+      transition: opacity 0.15s;
+    }
+
+    .bar-col:hover {
+      opacity: 0.75;
+    }
+
+    /* Findings Prose */
+    .findings-prose h2 {
+      font-size: 1.25rem;
+      color: var(--text-main);
+      margin-top: 1.4rem;
+      margin-bottom: 0.55rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .findings-prose h3 {
+      font-size: 1.02rem;
+      color: #e2e8f0;
+      margin-top: 1.1rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .findings-prose p, .findings-prose li {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+
+    .findings-prose code {
+      background: rgba(15, 23, 42, 0.85);
+      padding: 0.12rem 0.38rem;
+      border-radius: 5px;
+      font-size: 0.84rem;
+      color: #7dd3fc;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <!-- Hero Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="badge-group">
+          <span class="pill-tag">Gymnasium v1.0</span>
+          <span class="pill-tag green">NEAT Neuroevolution</span>
+          <span class="pill-tag amber">Deep Q-Network (DQN)</span>
+          <span class="pill-tag">Proximal Policy Optimization (PPO)</span>
+        </div>
+        <div class="header-links">
+          <span>3.5M+ Env Steps · 3 Seeds × 30 Eval Episodes</span>
+          <a href="https://github.com/Ajay252005/flappygym" target="_blank" rel="noopener">GitHub Repo</a>
+        </div>
+      </div>
+      <h1 class="app-title">flappygym — Neuroevolution &amp; Deep RL Benchmark</h1>
+      <p class="app-subtitle">
+        Empirical comparison of population-based topology evolution (<strong>NEAT</strong>), off-policy value learning (<strong>DQN</strong>),
+        and vectorized on-policy policy gradients (<strong>PPO</strong>) across sample-aligned training, multi-seed evaluation, and controlled ablations.
+      </p>
+    </header>
+
+    <!-- 4 KPI Cards -->
+    <section class="kpi-grid" aria-label="Key Benchmark Metrics">
+      <div class="card">
+        <div class="kpi-label">Best Policy (PPO n_envs=8)</div>
+        <div class="kpi-value">59.57 ± 38.39</div>
+        <span class="kpi-delta">100 Eval Cap · 184 Train Peak</span>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Fastest Training (NEAT)</div>
+        <div class="kpi-value">20.5 sec</div>
+        <span class="kpi-delta">14.5× Faster than Deep RL</span>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Sparse-Reward Survivor</div>
+        <div class="kpi-value">16.80 pipes</div>
+        <span class="kpi-delta">NEAT 64 Max (PPO &amp; DQN = 0.0)</span>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Evaluation Suite</div>
+        <div class="kpi-value">90 Episodes</div>
+        <span class="kpi-delta">Seeds 42, 123, 456 · 33 Tests</span>
+      </div>
+    </section>
+
+    <!-- Accessible Single-Row Tablist -->
+    <div class="tablist-scroller" role="tablist" focusgroup="tablist nomemory" aria-label="Benchmark Sections">
+      <button type="button" role="tab" class="tab-btn" id="tab-sim" aria-selected="true" focusgroupstart>Live Agent Simulator</button>
+      <button type="button" role="tab" class="tab-btn" id="tab-curves" aria-selected="false">Learning Curves &amp; Benchmark</button>
+      <button type="button" role="tab" class="tab-btn" id="tab-ablations" aria-selected="false">Multi-Seed &amp; Ablation Studies</button>
+      <button type="button" role="tab" class="tab-btn" id="tab-findings" aria-selected="false">Research Findings &amp; Analysis</button>
+    </div>
+
+    <div class="tab-panel-stack">
+      <!-- TAB 1: LIVE AGENT SIMULATOR -->
+      <section role="tabpanel" id="panel-sim" aria-labelledby="tab-sim" tabindex="0">
+        <div class="tab-panel-inner">
+          <div class="sim-grid">
+            <!-- Left Viewport & Telemetry -->
+            <div class="card">
+              <div class="card-title-row">
+                <h2 class="card-title" id="viewportTitle">Environment Viewport — PPO (Actor-Critic)</h2>
+                <span class="card-badge" id="viewportBadge">Gap 140px · Speed 3.5px/f</span>
+              </div>
+              <div class="viewport-split">
+                <div class="canvas-wrap">
+                  <canvas id="gameCanvas" width="400" height="600" aria-label="Flappy Bird Live Simulation Canvas"></canvas>
+                </div>
+                <div>
+                  <div class="telem-grid">
+                    <div class="telem-box">
+                      <div class="telem-lbl">Pipes Cleared</div>
+                      <div class="telem-val" style="color:#38bdf8;"><span id="telemScore">0</span> <span style="font-size:0.75rem; color:#64748b;">/ <span id="telemMaxPipes">30</span></span></div>
+                    </div>
+                    <div class="telem-box">
+                      <div class="telem-lbl">Episode Return</div>
+                      <div class="telem-val" style="color:#34d399;" id="telemReturn">+0.0</div>
+                    </div>
+                    <div class="telem-box">
+                      <div class="telem-lbl">Frames / Time</div>
+                      <div class="telem-val"><span id="telemFrames">0</span> <span style="font-size:0.75rem; color:#64748b;">(<span id="telemTime">0.0</span>s)</span></div>
+                    </div>
+                    <div class="telem-box">
+                      <div class="telem-lbl">Policy Action</div>
+                      <div style="margin-top:0.2rem;"><span id="telemAction" class="act-glide">GLIDE</span></div>
+                    </div>
+                  </div>
+
+                  <div class="state-list">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                      <span style="font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#38bdf8;">
+                        5D Normalized State Vector
+                      </span>
+                      <span style="font-size:0.68rem; color:#94a3b8; font-weight:600;" id="telemStatus">LIVE 60 FPS · 0%</span>
+                    </div>
+                    <div class="state-row">
+                      <div class="state-meta"><span>Bird Height (y / H)</span><span id="valObs0" style="font-family:monospace;">+0.42</span></div>
+                      <div class="state-bar-bg"><div class="state-bar-fg" id="barObs0" style="width:42%;"></div></div>
+                    </div>
+                    <div class="state-row">
+                      <div class="state-meta"><span>Vertical Velocity (Vy)</span><span id="valObs1" style="font-family:monospace;">+0.00</span></div>
+                      <div class="state-bar-bg"><div class="state-bar-fg" id="barObs1" style="width:50%;"></div></div>
+                    </div>
+                    <div class="state-row">
+                      <div class="state-meta"><span>Pipe Distance (Δx / W)</span><span id="valObs2" style="font-family:monospace;">+1.00</span></div>
+                      <div class="state-bar-bg"><div class="state-bar-fg" id="barObs2" style="width:100%;"></div></div>
+                    </div>
+                    <div class="state-row">
+                      <div class="state-meta"><span>Upper Gap Lip (y_top)</span><span id="valObs3" style="font-family:monospace;">+0.30</span></div>
+                      <div class="state-bar-bg"><div class="state-bar-fg" id="barObs3" style="width:30%;"></div></div>
+                    </div>
+                    <div class="state-row">
+                      <div class="state-meta"><span>Lower Gap Lip (y_bot)</span><span id="valObs4" style="font-family:monospace;">+0.53</span></div>
+                      <div class="state-bar-bg"><div class="state-bar-fg" id="barObs4" style="width:53%;"></div></div>
+                    </div>
+                  </div>
+
+                  <div class="status-banner" id="episodeStatus">
+                    Running trained policy live in browser at 60 FPS. Select any policy or press <strong>Run Live Episode</strong> to restart.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Simulation Controls -->
+            <div class="card">
+              <div class="card-title-row">
+                <h2 class="card-title">Simulation &amp; Physics Controls</h2>
+                <span class="card-badge">In-Browser Neural Net</span>
+              </div>
+
+              <label class="control-label" for="policySelect">Select Policy</label>
+              <select id="policySelect" class="select-input">
+                <option value="ppo">PPO (Trained - Best Overall)</option>
+                <option value="neat">NEAT (Trained - Neuroevolution)</option>
+                <option value="dqn">DQN (Trained - Value Based)</option>
+                <option value="random">Random Agent (Untrained Baseline)</option>
+                <option value="human">Human Player (Spacebar / Click to Flap)</option>
+              </select>
+
+              <div class="policy-banner" id="policyBanner">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.2rem;">
+                  <span style="font-size:0.84rem; font-weight:700; color:#f8fafc;" id="profParadigm">On-Policy Clipped Policy Gradient (8 Vectorized Envs)</span>
+                  <span style="font-size:0.7rem; font-weight:700; color:#38bdf8;" id="profBadge">Best Policy</span>
+                </div>
+                <div style="font-size:0.78rem; color:#94a3b8; line-height:1.4;" id="profDesc">
+                  Highest asymptotic reliability and multi-seed stability (40.83 avg across seeds).
+                </div>
+                <div class="policy-specs-row">
+                  <div>
+                    <div class="spec-lbl">30-Ep Eval Score</div>
+                    <div class="spec-val" id="profEval" style="color:#38bdf8;">59.57 ± 38.39</div>
+                  </div>
+                  <div>
+                    <div class="spec-lbl">Peak / Cap</div>
+                    <div class="spec-val" id="profMax">100 (Eval Cap) · 184 (Train)</div>
+                  </div>
+                  <div>
+                    <div class="spec-lbl">Train Time</div>
+                    <div class="spec-val" id="profTime">~3.8 min (1.02M steps)</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sliders-grid">
+                <div>
+                  <label class="control-label" for="gapSlider">Pipe Gap Size: <span id="gapVal">140</span> px</label>
+                  <input type="range" id="gapSlider" class="range-input" min="100" max="180" step="5" value="140" />
+                </div>
+                <div>
+                  <label class="control-label" for="speedSlider">Scroll Speed: <span id="speedVal">3.5</span> px/f</label>
+                  <input type="range" id="speedSlider" class="range-input" min="2.5" max="5.5" step="0.5" value="3.5" />
+                </div>
+                <div>
+                  <label class="control-label" for="capSlider">Target Pipe Cap: <span id="capVal">30</span></label>
+                  <input type="range" id="capSlider" class="range-input" min="10" max="100" step="10" value="30" />
+                </div>
+                <div>
+                  <label class="control-label" for="seedInput">Episode Random Seed</label>
+                  <input type="number" id="seedInput" class="num-input" min="1" max="99999" value="1003" style="margin-bottom:0;" />
+                </div>
+              </div>
+
+              <div class="toggles-grid">
+                <label class="toggle-label">
+                  <input type="checkbox" id="debugToggle" />
+                  Debug Hitboxes
+                </label>
+                <label class="toggle-label">
+                  <input type="checkbox" id="turboToggle" />
+                  2× Turbo Speed
+                </label>
+              </div>
+
+              <div class="btn-row">
+                <button type="button" class="btn-primary" id="runBtn">Run Live Episode</button>
+                <button type="button" class="btn-secondary" id="pauseBtn">Pause</button>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="section-heading">Side-by-Side Paradigm Comparison (Identical Seed Rollouts)</h3>
+          <div class="showcase-grid">
+            <div class="card">
+              <div style="margin-bottom:0.55rem;">
+                <div style="font-size:0.9rem; font-weight:700;">Random Baseline</div>
+                <div style="font-size:0.82rem; font-weight:700; color:#94a3b8;">0.00 ± 0.00 pipes</div>
+                <div style="font-size:0.74rem; color:#94a3b8;">Max: 0 · ~38 frames</div>
+              </div>
+              <img src="docs/random_agent_demo.gif" alt="Random Baseline Rollout GIF" class="showcase-img" loading="lazy" />
+            </div>
+            <div class="card">
+              <div style="margin-bottom:0.55rem;">
+                <div style="font-size:0.9rem; font-weight:700;">NEAT (Neuroevolution)</div>
+                <div style="font-size:0.82rem; font-weight:700; color:#34d399;">31.87 ± 28.93 pipes</div>
+                <div style="font-size:0.74rem; color:#94a3b8;">Max: 100 · 20.5s train</div>
+              </div>
+              <img src="docs/neat_trained_demo.gif" alt="NEAT Trained Rollout GIF" class="showcase-img" loading="lazy" />
+            </div>
+            <div class="card">
+              <div style="margin-bottom:0.55rem;">
+                <div style="font-size:0.9rem; font-weight:700;">DQN (Value DRL)</div>
+                <div style="font-size:0.82rem; font-weight:700; color:#fb923c;">15.80 ± 13.12 pipes</div>
+                <div style="font-size:0.74rem; color:#94a3b8;">Max: 47 · 100k Replay</div>
+              </div>
+              <img src="docs/dqn_trained_demo.gif" alt="DQN Trained Rollout GIF" class="showcase-img" loading="lazy" />
+            </div>
+            <div class="card">
+              <div style="margin-bottom:0.55rem;">
+                <div style="font-size:0.9rem; font-weight:700;">PPO (Actor-Critic)</div>
+                <div style="font-size:0.82rem; font-weight:700; color:#38bdf8;">59.57 ± 38.39 pipes</div>
+                <div style="font-size:0.74rem; color:#94a3b8;">Max: 100 · 184 Train Peak</div>
+              </div>
+              <img src="docs/ppo_trained_demo.gif" alt="PPO Trained Rollout GIF" class="showcase-img" loading="lazy" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LEARNING CURVES & BENCHMARK -->
+      <section role="tabpanel" id="panel-curves" aria-labelledby="tab-curves" hidden="until-found">
+        <div class="tab-panel-inner">
+          <div class="card">
+            <div class="card-title-row">
+              <h2 class="card-title">Sample-Aligned Learning Curves (Cumulative Environment Steps vs. Score)</h2>
+              <span class="card-badge">1.0M–1.5M Steps</span>
+            </div>
+            <img src="docs/learning_curve_comparison.png" alt="Comparative Learning Curves for NEAT, DQN, and PPO" class="plot-img" loading="lazy" />
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <h2 class="card-title">30-Episode Deterministic Evaluation Summary</h2>
+              <span class="card-badge">Max Cap = 100 Pipes</span>
+            </div>
+            <div tabindex="0" role="region" aria-labelledby="caption-main-bench" class="table-wrapper">
+              <table style="--label-2:'Paradigm'; --label-3:'Total Env Steps'; --label-4:'Eval Mean ± Std'; --label-5:'Eval Max'; --label-6:'Train Peak'; --label-7:'Wall-Clock Time';">
+                <caption id="caption-main-bench">30-Episode Deterministic Evaluation Summary</caption>
+                <thead>
+                  <tr>
+                    <th>Algorithm</th>
+                    <th>Paradigm</th>
+                    <th>Total Env Steps</th>
+                    <th>Eval Mean ± Std (30 Eps)</th>
+                    <th>Eval Max Score</th>
+                    <th>Train Peak Score</th>
+                    <th>Wall-Clock Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>PPO (8 Parallel Envs)</th>
+                    <td>On-Policy Actor-Critic (Clipped Policy Gradient)</td>
+                    <td>1,015,808</td>
+                    <td><strong>59.57 ± 38.39</strong></td>
+                    <td><strong>100 (Cap)</strong></td>
+                    <td><strong>184</strong></td>
+                    <td>~3.8 min (230s)</td>
+                  </tr>
+                  <tr>
+                    <th>NEAT (Pop=100, 60 Gens)</th>
+                    <td>Neuroevolution of Augmenting Topologies</td>
+                    <td>1,533,253</td>
+                    <td><strong>31.87 ± 28.93</strong></td>
+                    <td><strong>100 (Cap)</strong></td>
+                    <td>70</td>
+                    <td><strong>~20.5 sec</strong></td>
+                  </tr>
+                  <tr>
+                    <th>DQN (Replay=100k)</th>
+                    <td>Off-Policy Value-Based TD Learning</td>
+                    <td>1,000,000</td>
+                    <td>15.80 ± 13.12</td>
+                    <td>47</td>
+                    <td>16</td>
+                    <td>~5.0 min (298s)</td>
+                  </tr>
+                  <tr>
+                    <th>Random Baseline</th>
+                    <td>Uniform Random Actions</td>
+                    <td>5,000</td>
+                    <td>0.00 ± 0.00</td>
+                    <td>0</td>
+                    <td>0</td>
+                    <td>&lt;0.1 sec</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="three-col-grid">
+            <div class="card">
+              <div class="card-title-row">
+                <h3 class="card-title">PPO — 30-Ep Scores</h3>
+                <span class="card-badge" style="color:#38bdf8;" id="ppoCapBadge">12/30 Cap Runs</span>
+              </div>
+              <div class="bar-chart" id="chartPPO"></div>
+            </div>
+            <div class="card">
+              <div class="card-title-row">
+                <h3 class="card-title">NEAT — 30-Ep Scores</h3>
+                <span class="card-badge" style="color:#34d399;" id="neatCapBadge">3/30 Cap Runs</span>
+              </div>
+              <div class="bar-chart" id="chartNEAT"></div>
+            </div>
+            <div class="card">
+              <div class="card-title-row">
+                <h3 class="card-title">DQN — 30-Ep Scores</h3>
+                <span class="card-badge" style="color:#fb923c;" id="dqnCapBadge">0/30 Cap Runs</span>
+              </div>
+              <div class="bar-chart" id="chartDQN"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MULTI-SEED & ABLATION STUDIES -->
+      <section role="tabpanel" id="panel-ablations" aria-labelledby="tab-ablations" hidden="until-found">
+        <div class="tab-panel-inner">
+          <div class="card">
+            <div class="card-title-row">
+              <h2 class="card-title">Controlled Ablations &amp; Multi-Seed Stability</h2>
+              <span class="card-badge">3 Seeds × 30 Episodes</span>
+            </div>
+            <img src="docs/ablation_studies.png" alt="Multi-Seed Stability, Reward and Observation Ablations, and Zero-Shot Generalization" class="plot-img" loading="lazy" />
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-title-row">
+                <h3 class="card-title">1. Multi-Seed Stability (Seeds 42, 123, 456)</h3>
+                <span class="card-badge">30 Eps / Seed</span>
+              </div>
+              <div tabindex="0" role="region" aria-labelledby="caption-multiseed" class="table-wrapper">
+                <table style="--label-2:'Seed 42'; --label-3:'Seed 123'; --label-4:'Seed 456'; --label-5:'Across-Seed Mean ± Std'; --label-6:'Peak Max';">
+                  <caption id="caption-multiseed">Multi-Seed Stability across Seeds 42, 123, and 456</caption>
+                  <thead>
+                    <tr>
+                      <th>Algorithm</th>
+                      <th>Seed 42</th>
+                      <th>Seed 123</th>
+                      <th>Seed 456</th>
+                      <th>Across-Seed Mean ± Std</th>
+                      <th>Peak Max</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th>PPO</th>
+                      <td>59.57</td>
+                      <td><strong>60.33</strong></td>
+                      <td>2.60</td>
+                      <td><strong>40.83 ± 27.04</strong></td>
+                      <td><strong>100</strong></td>
+                    </tr>
+                    <tr>
+                      <th>NEAT</th>
+                      <td>31.87</td>
+                      <td>1.13</td>
+                      <td>14.07</td>
+                      <td>15.69 ± 12.60</td>
+                      <td><strong>100</strong></td>
+                    </tr>
+                    <tr>
+                      <th>DQN</th>
+                      <td>15.80</td>
+                      <td>1.17</td>
+                      <td>0.07</td>
+                      <td>5.68 ± 7.17</td>
+                      <td>47</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title-row">
+                <h3 class="card-title">2. Reward &amp; Observation Ablations</h3>
+                <span class="card-badge">Sparse &amp; 4D State</span>
+              </div>
+              <div tabindex="0" role="region" aria-labelledby="caption-ablation" class="table-wrapper">
+                <table style="--label-2:'Full 5D + Dense'; --label-3:'Sparse Reward Only'; --label-4:'Reduced 4D (No Vy)';">
+                  <caption id="caption-ablation">Reward Shaping and Observation Space Ablation Results</caption>
+                  <thead>
+                    <tr>
+                      <th>Algorithm</th>
+                      <th>Full 5D + Dense</th>
+                      <th>Sparse Reward Only</th>
+                      <th>Reduced 4D (No Vy)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th>PPO</th>
+                      <td><strong>59.57 (max 100)</strong></td>
+                      <td>0.00 (max 0)</td>
+                      <td>1.83 (max 6)</td>
+                    </tr>
+                    <tr>
+                      <th>NEAT</th>
+                      <td>31.87 (max 100)</td>
+                      <td><strong>16.80 (max 64)</strong></td>
+                      <td><strong>23.93 (max 100)</strong></td>
+                    </tr>
+                    <tr>
+                      <th>DQN</th>
+                      <td>15.80 (max 47)</td>
+                      <td>0.00 (max 0)</td>
+                      <td>4.70 (max 17)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title-row">
+              <h3 class="card-title">3. Zero-Shot Difficulty Generalization (Trained on Standard Gap=140, Speed=3.5)</h3>
+              <span class="card-badge">Out-of-Distribution Physics</span>
+            </div>
+            <div tabindex="0" role="region" aria-labelledby="caption-generalization" class="table-wrapper">
+              <table style="--label-2:'NEAT (Mean ± Std / Max)'; --label-3:'DQN (Mean ± Std / Max)'; --label-4:'PPO (Mean ± Std / Max)';">
+                <caption id="caption-generalization">Zero-Shot Difficulty Generalization across Easy, Standard, and Hard Physics</caption>
+                <thead>
+                  <tr>
+                    <th>Difficulty Tier</th>
+                    <th>NEAT (Mean ± Std / Max)</th>
+                    <th>DQN (Mean ± Std / Max)</th>
+                    <th>PPO (Mean ± Std / Max)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>Easy (Gap=160, Speed=3.0)</th>
+                    <td><strong>100.00 ± 0.00 (max 100)</strong></td>
+                    <td><strong>95.27 ± 18.23 (max 100)</strong></td>
+                    <td>63.23 ± 38.49 (max 100)</td>
+                  </tr>
+                  <tr>
+                    <th>Standard (Gap=140, Speed=3.5)</th>
+                    <td>25.00 ± 27.67 (max 100)</td>
+                    <td>13.87 ± 12.16 (max 50)</td>
+                    <td><strong>72.90 ± 35.16 (max 100)</strong></td>
+                  </tr>
+                  <tr>
+                    <th>Hard (Gap=115, Speed=4.5)</th>
+                    <td><strong>2.80 ± 2.02 (max 8)</strong></td>
+                    <td>2.23 ± 1.65 (max 6)</td>
+                    <td>1.80 ± 1.72 (max 8)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: RESEARCH FINDINGS & ANALYSIS -->
+      <section role="tabpanel" id="panel-findings" aria-labelledby="tab-findings" hidden="until-found">
+        <div class="tab-panel-inner">
+          <div class="three-col-grid">
+            <div class="card">
+              <div style="font-size:0.73rem; font-weight:800; color:#38bdf8; text-transform:uppercase; margin-bottom:0.25rem;">
+                1. Policy Performance · PPO
+              </div>
+              <div style="font-size:0.96rem; font-weight:700; color:#f8fafc; margin-bottom:0.35rem;">
+                Vectorized Rollouts Stabilize GAE
+              </div>
+              <div style="font-size:0.82rem; color:#94a3b8; line-height:1.5;">
+                Parallelizing across <strong>8 environments</strong> decorrelates on-policy trajectories and prevents value collapse, achieving <strong>59.57 ± 38.39 pipes</strong> (184 training peak).
+              </div>
+            </div>
+            <div class="card">
+              <div style="font-size:0.73rem; font-weight:800; color:#34d399; text-transform:uppercase; margin-bottom:0.25rem;">
+                2. Speed &amp; Ablation Resilience · NEAT
+              </div>
+              <div style="font-size:0.96rem; font-weight:700; color:#f8fafc; margin-bottom:0.35rem;">
+                Gradient-Free Episodic Selection
+              </div>
+              <div style="font-size:0.82rem; color:#94a3b8; line-height:1.5;">
+                Selecting directly on episode fitness trains in <strong>20.5 seconds</strong> and uniquely survives <strong>sparse rewards (16.80 avg / 64 max)</strong> and <strong>4D velocity removal (23.93 avg)</strong>.
+              </div>
+            </div>
+            <div class="card">
+              <div style="font-size:0.73rem; font-weight:800; color:#f87171; text-transform:uppercase; margin-bottom:0.25rem;">
+                3. Deep RL Failure Modes
+              </div>
+              <div style="font-size:0.96rem; font-weight:700; color:#f8fafc; margin-bottom:0.35rem;">
+                Gradient Starvation &amp; State Aliasing
+              </div>
+              <div style="font-size:0.82rem; color:#94a3b8; line-height:1.5;">
+                Under sparse rewards, untrained birds crash in ~38 frames (&lt;95 frames to 1st pipe), yielding zero return and zero gradient. Omitting velocity aliases rising vs. falling states.
+              </div>
+            </div>
+          </div>
+
+          <div class="card findings-prose">
+            <h2>1. Experimental Setup &amp; Fair Methodology</h2>
+            <p>
+              To compare population-based evolution fairly against gradient-based reinforcement learning, all runs were standardized around four rules:
+            </p>
+            <ul>
+              <li><strong>Aligned Sample Budget (Cumulative Environment Steps):</strong> Every environment step taken by every genome in the NEAT population was logged and aligned against cumulative environment steps for DQN and PPO (~1.0M–1.5M steps).</li>
+              <li><strong>Normalized 5D State Space:</strong> <code>[y_bird / H, vy_bird / v_max, dx_pipe / W, y_gap_top / H, y_gap_bot / H]</code>.</li>
+              <li><strong>30-Episode Deterministic Evaluation:</strong> Every trained checkpoint was evaluated over 30 seeded episodes (<code>max_pipes = 100</code> cap per episode) using deterministic action selection.</li>
+              <li><strong>Multi-Seed Verification:</strong> Each algorithm was trained and evaluated across 3 independent random seeds (<code>42</code>, <code>123</code>, <code>456</code>).</li>
+            </ul>
+
+            <h2>2. Why Deep RL Fails on Sparse Rewards While NEAT Survives</h2>
+            <p>
+              An untrained agent survives ~38 frames and crashes well before reaching the first pipe (~95 frames away). Under <strong>Sparse Rewards</strong> (<code>+1.0</code> per pipe passed, <code>0.0</code> otherwise), 99.9% of initial trajectories collect zero return (<code>G_t = 0</code>), leaving TD errors in DQN and advantage estimates in PPO identically zero across minibatches.
+            </p>
+            <p>
+              <strong>NEAT</strong> optimizes over episodic population fitness without relying on per-step reward gradients. Once a few mutations in the 100-genome population clear the first pipe, elitism and speciation preserve those weights and allow subsequent generations to climb to <strong>64 pipes</strong>.
+            </p>
+
+            <h2>3. Why Omitting Vertical Velocity (4D State) Destabilizes PPO &amp; DQN</h2>
+            <p>
+              Flappy Bird has second-order vertical dynamics (<code>y_{t+1} = y_t + vy_t</code>). Without <code>vy_t</code>, two states with identical altitude <code>y_t</code> — one rising at <code>-8 px/frame</code> immediately after a flap and one plunging at <code>+10 px/frame</code> — produce identical observation vectors. This state aliasing corrupts temporal-difference value targets <code>V(s_t)</code> in PPO (<strong>-96.9% drop</strong>) and DQN (<strong>-70.3% drop</strong>), whereas NEAT's memoryless threshold controller only drops by <strong>24.9%</strong> (still reaching 100 pipes max).
+            </p>
+
+            <h2>4. Practical Engineering Takeaways</h2>
+            <ul>
+              <li><strong>Sample Budget for Deep RL (100k vs. 1M Steps):</strong> At 60k–100k steps, both DQN and PPO score &lt;2 pipes while NEAT already scores 70+. Scaling training to <strong>1,000,000 steps</strong> with 8 parallel vectorized environments allows PPO to overtake NEAT in mean evaluation score (<code>59.57</code> vs. <code>31.87</code>).</li>
+              <li><strong>DQN Exploration Lag:</strong> Because flapping too early hits the upper pipe while waiting one frame too long hits the lower pipe, epsilon-greedy exploration with <code>eps &gt; 0.1</code> interrupts long rollouts. DQN only begins passing multiple pipes consistently after step ~250,000 once <code>eps</code> decays near <code>0.02</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module">
+    // Focusgroup polyfill fallback per modern-web-guidance
+    if (!(Object.hasOwn(HTMLElement.prototype, "focusGroup"))) {
+      import("https://cdn.jsdelivr.net/npm/@microsoft/focusgroup-polyfill@0.1.2/+esm")
+        .then(m => { if (m && typeof m.polyfill === "function") m.polyfill(); })
+        .catch(() => {});
+    }
+
+    // Tab switching with hidden="until-found" and beforematch support
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+    function selectTab(selectedTab) {
+      for (let i = 0; i < tabs.length; i++) {
+        const tab = tabs[i];
+        const panel = panels[i];
+        const isSelected = tab === selectedTab;
+        tab.setAttribute("aria-selected", String(isSelected));
+        tab.toggleAttribute("focusgroupstart", isSelected);
+        if (isSelected) {
+          panel.removeAttribute("hidden");
+          panel.setAttribute("tabindex", "0");
+        } else {
+          panel.setAttribute("hidden", "until-found");
+          panel.removeAttribute("tabindex");
+        }
+      }
+      selectedTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("focus", () => selectTab(tab));
+      panels[idx].addEventListener("beforematch", () => selectTab(tab));
+    });
+
+    // Policy Profiles
+    const POLICY_PROFILES = {
+      ppo: {
+        short: "PPO (Actor-Critic)",
+        badge: "Best Policy",
+        accent: "#38bdf8",
+        paradigm: "On-Policy Clipped Policy Gradient (8 Vectorized Envs)",
+        eval_score: "59.57 ± 38.39",
+        max_score: "100 (Eval Cap) · 184 (Train)",
+        train_time: "~3.8 min (1.02M steps)",
+        desc: "Highest asymptotic reliability and multi-seed stability (40.83 avg across seeds)."
+      },
+      neat: {
+        short: "NEAT (Neuroevolution)",
+        badge: "Fastest & Most Resilient",
+        accent: "#34d399",
+        paradigm: "Population Topology Evolution (Pop=100, 60 Gens)",
+        eval_score: "31.87 ± 28.93",
+        max_score: "100 (Eval Cap) · 70 (Train)",
+        train_time: "~20.5 sec (1.53M steps)",
+        desc: "14.5× faster training than DRL and the only method to solve sparse rewards (16.80 avg / 64 max)."
+      },
+      dqn: {
+        short: "DQN (Value DRL)",
+        badge: "Off-Policy Value Baseline",
+        accent: "#fb923c",
+        paradigm: "Deep Q-Network (100k Replay Buffer + Target Net)",
+        eval_score: "15.80 ± 13.12",
+        max_score: "47 (Eval Max) · 16 (Train)",
+        train_time: "~5.0 min (1.00M steps)",
+        desc: "Strong transfer to Easy mode (95.27 avg), though Q-value overestimation limits tight-gap precision."
+      },
+      random: {
+        short: "Random Baseline",
+        badge: "Untrained Control",
+        accent: "#94a3b8",
+        paradigm: "Uniform Random Actions p(flap) = 0.5",
+        eval_score: "0.00 ± 0.00",
+        max_score: "0 pipes (~38 frames)",
+        train_time: "0 sec (Untrained)",
+        desc: "Collides in ~38 frames before reaching the first pipe (~95 frames away)."
+      },
+      human: {
+        short: "Human Player",
+        badge: "Interactive Control",
+        accent: "#f472b6",
+        paradigm: "Manual Input (Press SPACE / Up Arrow / Click Canvas)",
+        eval_score: "Player Dependent",
+        max_score: "Unlimited",
+        train_time: "Real-Time Play",
+        desc: "Click the game viewport or press Spacebar / Up Arrow to flap manually against the same physics."
+      }
+    };
+
+    // Load exported weights from models/web_weights.json
+    let WEB_WEIGHTS = null;
+    fetch("models/web_weights.json")
+      .then(r => r.json())
+      .then(data => {
+        WEB_WEIGHTS = data;
+        renderScoreCharts(data.scores_s42);
+        startEpisode();
+      })
+      .catch(err => {
+        console.error("Failed to load models/web_weights.json:", err);
+      });
+
+    function renderScoreCharts(scoresObj) {
+      if (!scoresObj) return;
+      const configs = [
+        { key: "PPO", elId: "chartPPO", badgeId: "ppoCapBadge", color: "#38bdf8" },
+        { key: "NEAT", elId: "chartNEAT", badgeId: "neatCapBadge", color: "#34d399" },
+        { key: "DQN", elId: "chartDQN", badgeId: "dqnCapBadge", color: "#fb923c" }
+      ];
+      for (const cfg of configs) {
+        const arr = scoresObj[cfg.key] || [];
+        const container = document.getElementById(cfg.elId);
+        const badge = document.getElementById(cfg.badgeId);
+        if (!container) continue;
+        const capCount = arr.filter(s => s >= 100).length;
+        if (badge) badge.textContent = `${capCount}/${arr.length} Cap Runs`;
+        container.innerHTML = arr.map((score, i) => {
+          const hPct = Math.max(3, Math.min(100, score));
+          return `<div class="bar-col" style="height:${hPct}%; background:${cfg.color};" title="Episode ${i + 1}: ${score} pipes"></div>`;
+        }).join("");
+      }
+    }
+
+    // Neural Network Inference Functions (Exact match to SB3 PyTorch & NEAT-Python)
+    function predictPPO(obs) {
+      if (!WEB_WEIGHTS || !WEB_WEIGHTS.ppo) return 0;
+      const p = WEB_WEIGHTS.ppo;
+      const h0 = new Float32Array(128);
+      for (let i = 0; i < 128; i++) {
+        let s = p.b0[i];
+        const row = p.w0[i];
+        for (let j = 0; j < 5; j++) s += row[j] * obs[j];
+        h0[i] = Math.tanh(s);
+      }
+      const h1 = new Float32Array(128);
+      for (let i = 0; i < 128; i++) {
+        let s = p.b1[i];
+        const row = p.w1[i];
+        for (let j = 0; j < 128; j++) s += row[j] * h0[j];
+        h1[i] = Math.tanh(s);
+      }
+      let l0 = p.b2[0], l1 = p.b2[1];
+      for (let j = 0; j < 128; j++) {
+        l0 += p.w2[0][j] * h1[j];
+        l1 += p.w2[1][j] * h1[j];
+      }
+      return l1 > l0 ? 1 : 0;
+    }
+
+    function predictDQN(obs) {
+      if (!WEB_WEIGHTS || !WEB_WEIGHTS.dqn) return 0;
+      const p = WEB_WEIGHTS.dqn;
+      const h0 = new Float32Array(128);
+      for (let i = 0; i < 128; i++) {
+        let s = p.b0[i];
+        const row = p.w0[i];
+        for (let j = 0; j < 5; j++) s += row[j] * obs[j];
+        h0[i] = s > 0 ? s : 0;
+      }
+      const h1 = new Float32Array(128);
+      for (let i = 0; i < 128; i++) {
+        let s = p.b1[i];
+        const row = p.w1[i];
+        for (let j = 0; j < 128; j++) s += row[j] * h0[j];
+        h1[i] = s > 0 ? s : 0;
+      }
+      let q0 = p.b2[0], q1 = p.b2[1];
+      for (let j = 0; j < 128; j++) {
+        q0 += p.w2[0][j] * h1[j];
+        q1 += p.w2[1][j] * h1[j];
+      }
+      return q1 > q0 ? 1 : 0;
+    }
+
+    function predictNEAT(obs) {
+      if (!WEB_WEIGHTS || !WEB_WEIGHTS.neat) return 0;
+      const vals = { "-1": obs[0], "-2": obs[1], "-3": obs[2], "-4": obs[3], "-5": obs[4] };
+      for (const ev of WEB_WEIGHTS.neat.node_evals) {
+        let sum = 0;
+        for (const [inNode, weight] of ev.links) {
+          sum += (vals[String(inNode)] || 0) * weight;
+        }
+        const z = ev.bias + ev.response * sum;
+        vals[String(ev.node)] = z > 0 ? z : 0;
+      }
+      return (vals["0"] || 0) > 0.0 ? 1 : 0;
+    }
+
+    // Seeded PRNG (Mulberry32) for deterministic pipe gap heights
+    function createRNG(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function randInt(rng, min, max) {
+      return Math.floor(rng() * (max - min + 1)) + min;
+    }
+
+    // Exact Flappy Bird Physics Constants matching src/game/constants.py
+    const SCREEN_WIDTH = 400;
+    const SCREEN_HEIGHT = 600;
+    const GROUND_HEIGHT = 100;
+    const GROUND_Y = SCREEN_HEIGHT - GROUND_HEIGHT;
+    const BIRD_X = 80;
+    const BIRD_START_Y = 250;
+    const BIRD_WIDTH = 34;
+    const BIRD_HEIGHT = 24;
+    const BIRD_PAD = 3;
+    const GRAVITY = 0.5;
+    const FLAP_STRENGTH = -8.0;
+    const MAX_DROP_SPEED = 10.0;
+    const MAX_UP_SPEED = -8.0;
+    const PIPE_WIDTH = 56;
+    const PIPE_MIN_TOP = 60;
+    const PIPE_SPAWN_INTERVAL = 190;
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let simState = {
+      running: true,
+      paused: false,
+      gameOver: false,
+      targetReached: false,
+      policy: "ppo",
+      pipeGap: 140,
+      pipeSpeed: 3.5,
+      maxPipes: 30,
+      seed: 1003,
+      showDebug: false,
+      turbo: false,
+      rng: createRNG(1003),
+      bird: {
+        x: BIRD_X,
+        y: BIRD_START_Y,
+        vy: 0,
+        rotation: 0,
+        wingState: 0,
+        animTimer: 0
+      },
+      groundScroll: 0,
+      pipes: [],
+      score: 0,
+      highScore: 0,
+      frames: 0,
+      flapCount: 0,
+      cumReward: 0,
+      lastAction: 0,
+      humanFlapQueued: false
+    };
+
+    function spawnPipe(x) {
+      const maxTop = Math.max(PIPE_MIN_TOP, GROUND_Y - PIPE_MIN_TOP - simState.pipeGap);
+      const gapTop = randInt(simState.rng, PIPE_MIN_TOP, maxTop);
+      return {
+        x: x,
+        width: PIPE_WIDTH,
+        gapTop: gapTop,
+        gapBottom: gapTop + simState.pipeGap,
+        gapSize: simState.pipeGap,
+        passed: false
+      };
+    }
+
+    function getNextPipe() {
+      for (const p of simState.pipes) {
+        if (p.x + p.width >= simState.bird.x) return p;
+      }
+      return null;
+    }
+
+    function getNormalizedObs() {
+      const nextPipe = getNextPipe();
+      let dist = SCREEN_WIDTH;
+      let gTop = SCREEN_HEIGHT / 2 - simState.pipeGap / 2;
+      let gBot = SCREEN_HEIGHT / 2 + simState.pipeGap / 2;
+      if (nextPipe) {
+        dist = nextPipe.x - simState.bird.x;
+        gTop = nextPipe.gapTop;
+        gBot = nextPipe.gapBottom;
+      }
+      return [
+        Math.max(-0.2, Math.min(1.2, simState.bird.y / SCREEN_HEIGHT)),
+        Math.max(-2.5, Math.min(2.5, simState.bird.vy / MAX_DROP_SPEED)),
+        Math.max(-0.5, Math.min(2.0, dist / SCREEN_WIDTH)),
+        Math.max(0.0, Math.min(1.0, gTop / SCREEN_HEIGHT)),
+        Math.max(0.0, Math.min(1.0, gBot / SCREEN_HEIGHT))
+      ];
+    }
+
+    function rectsCollide(a, b) {
+      return (
+        a.x < b.x + b.w &&
+        a.x + a.w > b.x &&
+        a.y < b.y + b.h &&
+        a.y + a.h > b.y
+      );
+    }
+
+    function startEpisode() {
+      simState.policy = document.getElementById("policySelect").value;
+      simState.pipeGap = Number(document.getElementById("gapSlider").value);
+      simState.pipeSpeed = Number(document.getElementById("speedSlider").value);
+      simState.maxPipes = Number(document.getElementById("capSlider").value);
+      simState.seed = Number(document.getElementById("seedInput").value) || 1003;
+      simState.showDebug = document.getElementById("debugToggle").checked;
+      simState.turbo = document.getElementById("turboToggle").checked;
+
+      simState.rng = createRNG(simState.seed);
+      simState.bird = {
+        x: BIRD_X,
+        y: BIRD_START_Y,
+        vy: 0,
+        rotation: 0,
+        wingState: 0,
+        animTimer: 0
+      };
+      simState.groundScroll = 0;
+      simState.pipes = [
+        spawnPipe(SCREEN_WIDTH + 80),
+        spawnPipe(SCREEN_WIDTH + 80 + PIPE_SPAWN_INTERVAL)
+      ];
+      simState.score = 0;
+      simState.frames = 0;
+      simState.flapCount = 0;
+      simState.cumReward = 0;
+      simState.lastAction = 0;
+      simState.gameOver = false;
+      simState.targetReached = false;
+      simState.paused = false;
+      simState.running = true;
+      simState.humanFlapQueued = false;
+
+      document.getElementById("pauseBtn").textContent = "Pause";
+      const statusEl = document.getElementById("episodeStatus");
+      statusEl.className = "status-banner";
+      statusEl.innerHTML = simState.policy === "human"
+        ? "<strong>Human Mode Active:</strong> Click the game canvas or press <strong>Spacebar / Up Arrow</strong> to flap!"
+        : `Streaming live <strong>${POLICY_PROFILES[simState.policy].short}</strong> rollout at 60 FPS in your browser.`;
+      updateProfileUI();
+      updateTelemetryUI(getNormalizedObs());
+      drawScene();
+    }
+
+    function stepPhysics() {
+      if (!simState.running || simState.paused || simState.gameOver || simState.targetReached) return;
+
+      const obs = getNormalizedObs();
+      let action = 0;
+      if (simState.policy === "ppo") {
+        action = predictPPO(obs);
+      } else if (simState.policy === "neat") {
+        action = predictNEAT(obs);
+      } else if (simState.policy === "dqn") {
+        action = predictDQN(obs);
+      } else if (simState.policy === "random") {
+        action = simState.rng() < 0.5 ? 1 : 0;
+      } else if (simState.policy === "human") {
+        action = simState.humanFlapQueued ? 1 : 0;
+        simState.humanFlapQueued = false;
+      }
+
+      simState.lastAction = action;
+      if (action === 1) {
+        simState.bird.vy = FLAP_STRENGTH;
+        simState.bird.rotation = 25.0;
+        simState.bird.wingState = 1;
+        simState.flapCount++;
+      }
+
+      // Update bird physics
+      simState.bird.vy += GRAVITY;
+      if (simState.bird.vy > MAX_DROP_SPEED) simState.bird.vy = MAX_DROP_SPEED;
+      if (simState.bird.vy < MAX_UP_SPEED) simState.bird.vy = MAX_UP_SPEED;
+      simState.bird.y += simState.bird.vy;
+
+      if (simState.bird.vy < 2.0) {
+        simState.bird.rotation = 25.0;
+      } else {
+        simState.bird.rotation = Math.max(-90.0, simState.bird.rotation - 3.5);
+      }
+
+      if (simState.bird.rotation > -60.0) {
+        simState.bird.animTimer++;
+        if (simState.bird.animTimer % 5 === 0) {
+          simState.bird.wingState = (simState.bird.wingState + 1) % 3;
+        }
+      } else {
+        simState.bird.wingState = 0;
+      }
+
+      // Update ground & pipes
+      simState.groundScroll = (simState.groundScroll - simState.pipeSpeed) % 24;
+      for (const p of simState.pipes) {
+        p.x -= simState.pipeSpeed;
+      }
+
+      if (simState.pipes.length > 0) {
+        const rightmostX = Math.max(...simState.pipes.map(p => p.x));
+        if (rightmostX < SCREEN_WIDTH + PIPE_SPAWN_INTERVAL) {
+          simState.pipes.push(spawnPipe(rightmostX + PIPE_SPAWN_INTERVAL));
+        }
+      }
+      simState.pipes = simState.pipes.filter(p => p.x + p.width >= 0);
+
+      // Score check
+      let pipesPassedStep = 0;
+      for (const p of simState.pipes) {
+        if (!p.passed && (p.x + p.width) < simState.bird.x) {
+          p.passed = true;
+          simState.score++;
+          pipesPassedStep++;
+          if (simState.score > simState.highScore) {
+            simState.highScore = simState.score;
+          }
+        }
+      }
+
+      // Collision check
+      const hb = {
+        x: simState.bird.x + BIRD_PAD,
+        y: simState.bird.y + BIRD_PAD,
+        w: BIRD_WIDTH - 2 * BIRD_PAD,
+        h: BIRD_HEIGHT - 2 * BIRD_PAD
+      };
+
+      let collided = false;
+      if (hb.y + hb.h >= GROUND_Y || hb.y <= 0) {
+        collided = true;
+      }
+      for (const p of simState.pipes) {
+        const topRect = { x: p.x, y: 0, w: p.width, h: p.gapTop };
+        const botRect = { x: p.x, y: p.gapBottom, w: p.width, h: Math.max(0, GROUND_Y - p.gapBottom) };
+        if (rectsCollide(hb, topRect) || rectsCollide(hb, botRect)) {
+          collided = true;
+          break;
+        }
+      }
+
+      simState.frames++;
+
+      // Dense reward shaping calculation
+      let stepReward = 0.1;
+      const nextPipe = getNextPipe();
+      if (nextPipe) {
+        const gapCenter = nextPipe.gapTop + nextPipe.gapSize / 2.0;
+        const distNorm = Math.abs(simState.bird.y - gapCenter) / (SCREEN_HEIGHT / 2.0);
+        stepReward += Math.max(0.0, 0.05 * (1.0 - distNorm));
+      }
+      if (pipesPassedStep > 0) stepReward += pipesPassedStep * 5.0;
+      if (collided) stepReward -= 5.0;
+      simState.cumReward += stepReward;
+
+      const statusEl = document.getElementById("episodeStatus");
+      const flapRate = ((simState.flapCount / Math.max(1, simState.frames)) * 100).toFixed(1);
+
+      if (collided) {
+        simState.gameOver = true;
+        statusEl.className = "status-banner";
+        statusEl.innerHTML = `<strong>Episode Complete:</strong> Cleared <strong>${simState.score} pipes</strong> (${simState.frames} frames · Flap rate <code>${flapRate}%</code>). Click <strong>Run Live Episode</strong> to play again.`;
+      } else if (simState.score >= simState.maxPipes) {
+        simState.targetReached = true;
+        statusEl.className = "status-banner success";
+        statusEl.innerHTML = `<strong>Target Cap Reached!</strong> Cleared <strong>${simState.score} pipes</strong> (${simState.frames} frames · Flap rate <code>${flapRate}%</code>).`;
+      }
+    }
+
+    function drawScene() {
+      // Sky background
+      ctx.fillStyle = "rgb(112, 197, 206)";
+      ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+
+      // Clouds
+      const clouds = [
+        [60, 100, 24], [85, 95, 30], [115, 100, 24],
+        [260, 160, 22], [285, 152, 28], [315, 160, 22]
+      ];
+      for (const [cx, cy, rad] of clouds) {
+        ctx.fillStyle = "rgb(230, 245, 250)";
+        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgb(255, 255, 255)";
+        ctx.beginPath(); ctx.arc(cx, cy - 2, rad - 2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Hills silhouette
+      ctx.fillStyle = "rgb(140, 215, 175)";
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND_Y);
+      ctx.lineTo(50, GROUND_Y - 45);
+      ctx.lineTo(140, GROUND_Y - 15);
+      ctx.lineTo(230, GROUND_Y - 55);
+      ctx.lineTo(330, GROUND_Y - 20);
+      ctx.lineTo(400, GROUND_Y - 40);
+      ctx.lineTo(400, GROUND_Y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Pipes
+      const collarH = 24;
+      const collarPad = 4;
+      for (const p of simState.pipes) {
+        // Top pipe body
+        const topBodyH = Math.max(0, p.gapTop - collarH);
+        if (topBodyH > 0) {
+          drawPipeSegment(p.x, 0, p.width, topBodyH);
+        }
+        // Top collar
+        drawPipeSegment(p.x - collarPad, Math.max(0, p.gapTop - collarH), p.width + 2 * collarPad, collarH);
+
+        // Bottom collar
+        drawPipeSegment(p.x - collarPad, p.gapBottom, p.width + 2 * collarPad, collarH);
+        // Bottom pipe body
+        const botBodyY = p.gapBottom + collarH;
+        const botBodyH = Math.max(0, GROUND_Y - botBodyY);
+        if (botBodyH > 0) {
+          drawPipeSegment(p.x, botBodyY, p.width, botBodyH);
+        }
+      }
+
+      // Ground
+      ctx.fillStyle = "rgb(222, 216, 149)";
+      ctx.fillRect(0, GROUND_Y, SCREEN_WIDTH, GROUND_HEIGHT);
+
+      const stripeW = 24;
+      ctx.fillStyle = "rgb(200, 191, 114)";
+      for (let i = -1; i < SCREEN_WIDTH / stripeW + 3; i++) {
+        const x = i * stripeW + simState.groundScroll;
+        ctx.beginPath();
+        ctx.moveTo(x, GROUND_Y + 12);
+        ctx.lineTo(x + stripeW / 2, GROUND_Y + 12);
+        ctx.lineTo(x - 6 + stripeW / 2, SCREEN_HEIGHT);
+        ctx.lineTo(x - 6, SCREEN_HEIGHT);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.fillStyle = "rgb(115, 191, 46)";
+      ctx.fillRect(0, GROUND_Y, SCREEN_WIDTH, 12);
+      ctx.fillStyle = "rgb(92, 155, 34)";
+      ctx.fillRect(0, GROUND_Y + 9, SCREEN_WIDTH, 3);
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND_Y);
+      ctx.lineTo(SCREEN_WIDTH, GROUND_Y);
+      ctx.stroke();
+
+      // Bird
+      drawBird(simState.bird);
+
+      // Debug Hitboxes & Target Line
+      if (simState.showDebug) {
+        ctx.strokeStyle = "rgb(255, 0, 0)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(
+          simState.bird.x + BIRD_PAD,
+          simState.bird.y + BIRD_PAD,
+          BIRD_WIDTH - 2 * BIRD_PAD,
+          BIRD_HEIGHT - 2 * BIRD_PAD
+        );
+        for (const p of simState.pipes) {
+          ctx.strokeRect(p.x, 0, p.width, p.gapTop);
+          ctx.strokeRect(p.x, p.gapBottom, p.width, Math.max(0, GROUND_Y - p.gapBottom));
+        }
+        const nextPipe = getNextPipe();
+        if (nextPipe) {
+          const gapCenterY = nextPipe.gapTop + nextPipe.gapSize / 2;
+          ctx.strokeStyle = "rgb(255, 255, 0)";
+          ctx.beginPath();
+          ctx.moveTo(simState.bird.x + BIRD_WIDTH, simState.bird.y + BIRD_HEIGHT / 2);
+          ctx.lineTo(nextPipe.x, gapCenterY);
+          ctx.stroke();
+        }
+      }
+
+      // Score
+      ctx.font = "bold 40px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgb(40, 40, 40)";
+      ctx.fillText(String(simState.score), SCREEN_WIDTH / 2 + 2, 58);
+      ctx.fillStyle = "#fff";
+      ctx.fillText(String(simState.score), SCREEN_WIDTH / 2, 56);
+
+      if (simState.gameOver) {
+        drawOverlayBanner("GAME OVER", "rgb(255, 80, 80)");
+      } else if (simState.targetReached) {
+        drawOverlayBanner("TARGET REACHED!", "rgb(52, 211, 153)");
+      }
+    }
+
+    function drawPipeSegment(x, y, w, h) {
+      ctx.fillStyle = "rgb(115, 191, 46)";
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = "rgb(165, 224, 88)";
+      ctx.fillRect(x + 4, y, 8, h);
+      ctx.fillStyle = "rgb(92, 155, 34)";
+      ctx.fillRect(x + w - 8, y, 8, h);
+      ctx.strokeStyle = "rgb(45, 80, 20)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x, y, w, h);
+    }
+
+    function drawBird(b) {
+      ctx.save();
+      ctx.translate(b.x + BIRD_WIDTH / 2, b.y + BIRD_HEIGHT / 2);
+      ctx.rotate((-b.rotation * Math.PI) / 180);
+
+      // Body
+      ctx.fillStyle = "rgb(248, 185, 36)";
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 14, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Belly
+      ctx.fillStyle = "rgb(255, 230, 100)";
+      ctx.beginPath();
+      ctx.ellipse(-4, 2, 8, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eye
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.arc(6, -4, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = "rgb(30, 30, 30)";
+      ctx.beginPath();
+      ctx.arc(7, -5, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Beak
+      ctx.fillStyle = "rgb(245, 95, 35)";
+      ctx.beginPath();
+      ctx.moveTo(9, -2);
+      ctx.lineTo(18, 1);
+      ctx.lineTo(9, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Wing
+      const wingOffset = b.wingState === 1 ? -4 : (b.wingState === 2 ? 3 : 0);
+      ctx.fillStyle = "rgb(235, 140, 25)";
+      ctx.beginPath();
+      ctx.ellipse(-5, 1 + wingOffset, 7, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawOverlayBanner(heading, color) {
+      const boxW = 280, boxH = 155;
+      const boxX = (SCREEN_WIDTH - boxW) / 2;
+      const boxY = (SCREEN_HEIGHT - boxH) / 2 - 20;
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.68)";
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxW, boxH, 12);
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.font = "bold 26px Arial, sans-serif";
+      ctx.fillStyle = color;
+      ctx.fillText(heading, SCREEN_WIDTH / 2, boxY + 38);
+
+      ctx.font = "bold 20px Arial, sans-serif";
+      ctx.fillStyle = "#fff";
+      ctx.fillText(`Score: ${simState.score}`, SCREEN_WIDTH / 2, boxY + 75);
+
+      ctx.fillStyle = "rgb(255, 215, 0)";
+      ctx.fillText(`Best: ${simState.highScore}`, SCREEN_WIDTH / 2, boxY + 105);
+
+      ctx.font = "13px Courier, monospace";
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillText("Click Canvas or Run Episode to Restart", SCREEN_WIDTH / 2, boxY + 135);
+    }
+
+    function updateTelemetryUI(obs) {
+      document.getElementById("telemScore").textContent = simState.score;
+      document.getElementById("telemMaxPipes").textContent = simState.maxPipes;
+      document.getElementById("telemReturn").textContent = (simState.cumReward >= 0 ? "+" : "") + simState.cumReward.toFixed(1);
+      document.getElementById("telemFrames").textContent = simState.frames;
+      document.getElementById("telemTime").textContent = (simState.frames / 60).toFixed(1);
+
+      const actEl = document.getElementById("telemAction");
+      if (simState.lastAction === 1) {
+        actEl.textContent = "FLAP";
+        actEl.className = "act-flap";
+      } else {
+        actEl.textContent = "GLIDE";
+        actEl.className = "act-glide";
+      }
+
+      const pct = Math.min(100, Math.floor((simState.score / Math.max(1, simState.maxPipes)) * 100));
+      const statusText = simState.gameOver
+        ? "TERMINATED"
+        : (simState.targetReached ? "CAP REACHED" : (simState.paused ? "PAUSED" : `STEP ${simState.frames}`));
+      document.getElementById("telemStatus").textContent = `${statusText} · ${pct}%`;
+
+      const widths = [
+        Math.max(0, Math.min(100, obs[0] * 100)),
+        Math.max(0, Math.min(100, (obs[1] + 1.0) * 50)),
+        Math.max(0, Math.min(100, obs[2] * 100)),
+        Math.max(0, Math.min(100, obs[3] * 100)),
+        Math.max(0, Math.min(100, obs[4] * 100))
+      ];
+      for (let i = 0; i < 5; i++) {
+        const val = obs[i];
+        document.getElementById(`valObs${i}`).textContent = (val >= 0 ? "+" : "") + val.toFixed(2);
+        document.getElementById(`barObs${i}`).style.width = `${widths[i].toFixed(0)}%`;
+      }
+    }
+
+    function updateProfileUI() {
+      const key = document.getElementById("policySelect").value;
+      const prof = POLICY_PROFILES[key];
+      const gap = document.getElementById("gapSlider").value;
+      const spd = Number(document.getElementById("speedSlider").value).toFixed(1);
+
+      document.getElementById("viewportTitle").textContent = `Environment Viewport — ${prof.short}`;
+      const vBadge = document.getElementById("viewportBadge");
+      vBadge.textContent = `Gap ${gap}px · Speed ${spd}px/f`;
+      vBadge.style.color = prof.accent;
+      vBadge.style.borderColor = `${prof.accent}55`;
+
+      const banner = document.getElementById("policyBanner");
+      banner.style.borderLeftColor = prof.accent;
+      document.getElementById("profParadigm").textContent = prof.paradigm;
+      const pBadge = document.getElementById("profBadge");
+      pBadge.textContent = prof.badge;
+      pBadge.style.color = prof.accent;
+      document.getElementById("profDesc").textContent = prof.desc;
+      const pEval = document.getElementById("profEval");
+      pEval.textContent = prof.eval_score;
+      pEval.style.color = prof.accent;
+      document.getElementById("profMax").textContent = prof.max_score;
+      document.getElementById("profTime").textContent = prof.train_time;
+    }
+
+    // Event Listeners
+    document.getElementById("policySelect").addEventListener("change", () => startEpisode());
+    document.getElementById("gapSlider").addEventListener("input", e => {
+      document.getElementById("gapVal").textContent = e.target.value;
+      updateProfileUI();
+    });
+    document.getElementById("gapSlider").addEventListener("change", () => startEpisode());
+
+    document.getElementById("speedSlider").addEventListener("input", e => {
+      document.getElementById("speedVal").textContent = Number(e.target.value).toFixed(1);
+      updateProfileUI();
+    });
+    document.getElementById("speedSlider").addEventListener("change", () => startEpisode());
+
+    document.getElementById("capSlider").addEventListener("input", e => {
+      document.getElementById("capVal").textContent = e.target.value;
+      simState.maxPipes = Number(e.target.value);
+    });
+
+    document.getElementById("debugToggle").addEventListener("change", e => {
+      simState.showDebug = e.target.checked;
+      drawScene();
+    });
+
+    document.getElementById("turboToggle").addEventListener("change", e => {
+      simState.turbo = e.target.checked;
+    });
+
+    document.getElementById("runBtn").addEventListener("click", () => startEpisode());
+    document.getElementById("pauseBtn").addEventListener("click", e => {
+      simState.paused = !simState.paused;
+      e.target.textContent = simState.paused ? "Resume" : "Pause";
+    });
+
+    canvas.addEventListener("click", () => {
+      if (simState.gameOver || simState.targetReached) {
+        startEpisode();
+      } else if (simState.policy === "human") {
+        simState.humanFlapQueued = true;
+      }
+    });
+
+    window.addEventListener("keydown", e => {
+      if (e.code === "Space" || e.code === "ArrowUp") {
+        if (document.activeElement && ["INPUT", "SELECT", "BUTTON"].includes(document.activeElement.tagName)) return;
+        if (simState.policy === "human") {
+          e.preventDefault();
+          if (simState.gameOver || simState.targetReached) {
+            startEpisode();
+          } else {
+            simState.humanFlapQueued = true;
+          }
+        }
+      }
+    });
+
+    // Main 60 FPS Animation Loop
+    function loop() {
+      if (simState.running && !simState.paused && !simState.gameOver && !simState.targetReached) {
+        const stepsPerFrame = simState.turbo ? 2 : 1;
+        for (let s = 0; s < stepsPerFrame; s++) {
+          stepPhysics();
+          if (simState.gameOver || simState.targetReached) break;
+        }
+        drawScene();
+        updateTelemetryUI(getNormalizedObs());
+      }
+      requestAnimationFrame(loop);
+    }
+
+    drawScene();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
