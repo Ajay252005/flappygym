@@ -2002,9 +2002,9 @@
       ctx.fillStyle = "rgb(255, 215, 0)";
       ctx.fillText(`Best: ${simState.highScore}`, SCREEN_WIDTH / 2, boxY + 105);
 
-      ctx.font = "13px Courier, monospace";
+      ctx.font = "600 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif";
       ctx.fillStyle = "#cbd5e1";
-      ctx.fillText("Click Canvas or Run Episode to Restart", SCREEN_WIDTH / 2, boxY + 135);
+      ctx.fillText("Click or Press SPACE to Restart", SCREEN_WIDTH / 2, boxY + 135, boxW - 28);
     }
 
     function updateTelemetryUI(obs) {
@@ -2112,16 +2112,15 @@
     });
 
     window.addEventListener("keydown", e => {
-      if (e.code === "Space" || e.code === "ArrowUp") {
-        if (document.activeElement && ["INPUT", "SELECT", "BUTTON"].includes(document.activeElement.tagName)) return;
-        if (simState.policy === "human") {
-          e.preventDefault();
-          if (simState.gameOver || simState.targetReached) {
-            startEpisode();
-          } else {
-            simState.humanFlapQueued = true;
-          }
-        }
+      if (document.activeElement && ["INPUT", "SELECT", "BUTTON"].includes(document.activeElement.tagName)) return;
+      if ((e.code === "Space" || e.code === "KeyR") && (simState.gameOver || simState.targetReached)) {
+        e.preventDefault();
+        startEpisode();
+        return;
+      }
+      if ((e.code === "Space" || e.code === "ArrowUp") && simState.policy === "human") {
+        e.preventDefault();
+        simState.humanFlapQueued = true;
       }
     });
 
