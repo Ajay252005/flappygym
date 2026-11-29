@@ -2,6 +2,8 @@
 
 A custom Flappy Bird Gymnasium environment comparing Neuroevolution (**NEAT**) and Deep Reinforcement Learning (**DQN**, **PPO**) across sample-aligned training, multi-seed evaluation, and controlled ablations, with an interactive Streamlit dashboard.
 
+**Live Web Dashboard:** [https://flappygym.streamlit.app/](https://flappygym.streamlit.app/)
+
 ![Untrained vs Trained Agents Side-by-Side](docs/untrained_vs_trained_comparison.gif)
 
 ## Quick Start
